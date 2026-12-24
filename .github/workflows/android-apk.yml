@@ -1,1 +1,37 @@
 
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract game project
+        run: |
+          unzip -q Word-Adventure-Android-Starter.zip -d game
+
+      - name: Import project
+        run: |
+          godot --headless --editor --path game --quit
+
+      - name: Build APK
+        run: |
+          mkdir -p build
+          godot --headless --path game --export-debug "Android" build/WordAdventure.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Word-Adventure-APK
+          path: build/WordAdventure.apk
