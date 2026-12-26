@@ -148,7 +148,7 @@ func _draw() -> void:
 
     for cell_pos in board_cells.keys():
         var rect := Rect2(
-            board_origin + Vector2(cell_pos.x, cell_pos.y) * board_cell_size,
+            board_origin + Vector2(cell_pos.x - 1, cell_pos.y - 1) * board_cell_size,
             Vector2(board_cell_size - 3.0, board_cell_size - 3.0)
         )
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
