@@ -390,7 +390,7 @@ func handle_press(pos: Vector2) -> void:
         queue_redraw()
         return
 
-    if Rect2(12, 14, 92, 42).has_point(pos):
+    if Rect2(12, 14, 150, 78).has_point(pos):
         screen = "menu"
         queue_redraw()
         return
@@ -432,7 +432,7 @@ func update_selection(pos: Vector2) -> void:
         return
     pointer_position = pos
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 68.0:
+        if pos.distance_to(letter_positions[i]) < 88.0:
             if not selected_indices.has(i):
                 selected_indices.append(i)
                 current_word += letters[i]
