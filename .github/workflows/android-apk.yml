@@ -1,5 +1,4 @@
 
-
 name: Build Android APK
 
 on:
@@ -28,7 +27,7 @@ jobs:
       - name: Install Android packages
         run: |
           yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "ndk;23.2.8568313"
 
       - name: Install Godot 4.3
         run: |
@@ -45,16 +44,20 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
           cp "$TEMPLATE_DIR"/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
-      - name: Extract game project
+      - name: Check game project
         run: |
-          unzip -q Word-Adventure-Android-Starter.zip -d game
-          test -f game/project.godot
-          sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' game/project.godot
+          test -f project.godot
+          test -f scenes/main.tscn
+          test -f scripts/main.gd
+          test -f export_presets.cfg
+          sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' project.godot
+
       - name: Configure Android
         run: |
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
+
           [resource]
           export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
           export/android/java_sdk_path = "$JAVA_HOME"
@@ -72,7 +75,7 @@ jobs:
 
       - name: Import project
         run: |
-          godot --headless --editor --path game --quit
+          godot --headless --editor --path . --quit
 
       - name: Build APK
         env:
@@ -80,12 +83,12 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
-          mkdir -p game/build
-          godot --headless --verbose --path game --export-debug "Android" build/WordAdventure.apk
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/WordAdventure.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Word-Adventure-APK
-          path: game/build/WordAdventure.apk
+          path: build/WordAdventure.apk
           if-no-files-found: error
