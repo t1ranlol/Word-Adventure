@@ -249,10 +249,10 @@ func draw_main_menu() -> void:
             reward_message, HORIZONTAL_ALIGNMENT_CENTER, w, 23, Color("#fff27a"))
 
 func menu_button_rect(index: int) -> Rect2:
-    var w: float = minf(size.x - 36.0, 390.0)
+    var w: float = minf(size.x - 32.0, 560.0)
     var x: float = (size.x - w) / 2.0
-    var y := size.y * 0.40 + float(index) * 132.0
-    return Rect2(x, y, w, 108.0)
+    var y := size.y * 0.36 + float(index) * 164.0
+    return Rect2(x, y, w, 140.0)
 
 func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
     draw_rect(Rect2(rect.position + Vector2(0, 7), rect.size), Color("#17143f"))
@@ -261,8 +261,8 @@ func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
         Color("#ffffff", 0.22))
     draw_rect(rect, Color("#fff7bd"), false, 4.0)
     draw_rect(rect.grow(-5.0), Color("#ffffff", 0.20), false, 2.0)
-    draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y * 0.66),
-        label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 44, Color("#ffffff"))
+    draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y * 0.67),
+        label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 52, Color("#ffffff"))
 
 func draw_settings() -> void:
     var w := size.x
@@ -277,7 +277,10 @@ func draw_settings() -> void:
         HORIZONTAL_ALIGNMENT_LEFT, w - 60, 22, Color("#fff2d4"))
     draw_string(font, Vector2(30, 535), "Аудиофайлы будут подключены отдельно.",
         HORIZONTAL_ALIGNMENT_LEFT, w - 60, 22, Color("#fff2d4"))
-    draw_menu_button("НАЗАД", Rect2(24, size.y - 120, w - 48, 76), Color("#00aeea"))
+    draw_menu_button("НАЗАД", settings_back_button_rect(), Color("#00aeea"))
+
+func settings_back_button_rect() -> Rect2:
+    return Rect2(20.0, size.y - 142.0, size.x - 40.0, 112.0)
 
 func setting_slider_rect(index: int) -> Rect2:
     return Rect2(30, 270.0 + float(index) * 160.0, size.x - 60.0, 34.0)
@@ -299,7 +302,7 @@ func draw_game() -> void:
         HORIZONTAL_ALIGNMENT_CENTER, w, 58, Color("#fff4b0"))
     draw_string(font, Vector2(0, 158), "УРОВЕНЬ %d     МОНЕТЫ: %d" % [level, coins],
         HORIZONTAL_ALIGNMENT_CENTER, w, 38, Color("#ffffff"))
-    draw_menu_button("МЕНЮ", Rect2(12, 14, 150, 78), Color("#00aeea"))
+    draw_menu_button("МЕНЮ", game_menu_button_rect(), Color("#00aeea"))
     draw_string(font, Vector2(0, 230), "СОСТАВЬ СЛОВО",
         HORIZONTAL_ALIGNMENT_CENTER, w, 48, Color("#fff4b0"))
     draw_string(font, Vector2(0, 292), current_word,
@@ -368,8 +371,11 @@ func draw_game() -> void:
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
 
+func game_menu_button_rect() -> Rect2:
+    return Rect2(12.0, 14.0, 210.0, 112.0)
+
 func continue_button_rect() -> Rect2:
-    return Rect2(18, size.y - 430.0, size.x - 36.0, 96.0)
+    return Rect2(18.0, size.y - 440.0, size.x - 36.0, 124.0)
 
 func draw_stone_cell(rect: Rect2, font, letter: String, revealed: bool) -> void:
     draw_rect(Rect2(rect.position + Vector2(3, 6), rect.size), Color("#17143f"))
@@ -435,14 +441,14 @@ func handle_press(pos: Vector2) -> void:
         return
 
     if screen == "settings":
-        if Rect2(30, size.y - 115, size.x - 60, 58).has_point(pos):
+        if settings_back_button_rect().has_point(pos):
             screen = "menu"
         else:
             adjust_setting(pos)
         queue_redraw()
         return
 
-    if Rect2(12, 14, 150, 78).has_point(pos):
+    if game_menu_button_rect().has_point(pos):
         screen = "menu"
         queue_redraw()
         return
