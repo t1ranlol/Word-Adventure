@@ -465,7 +465,7 @@ func handle_press(pos: Vector2) -> void:
     pointer_position = pos
     dragging = false
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 78.0:
+        if pos.distance_to(letter_positions[i]) < 108.0:
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
@@ -492,7 +492,7 @@ func update_selection(pos: Vector2) -> void:
         return
     pointer_position = pos
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 82.0:
+        if pos.distance_to(letter_positions[i]) < 108.0:
             if not selected_indices.has(i):
                 selected_indices.append(i)
                 current_word += letters[i]
