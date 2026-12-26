@@ -329,7 +329,7 @@ func draw_game() -> void:
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
     wheel_center = Vector2(w / 2.0, h - 180.0)
-    wheel_radius = 180.0
+    wheel_radius = 150.0
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
@@ -345,13 +345,13 @@ func draw_game() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 55.0 * pulse
+        var radius := 85.0 * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 5.0)
         draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
-        draw_string(font, pos + Vector2(-42, 25), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 84, 68, Color("#ffffff"))
+        draw_string(font, pos + Vector2(-55, 32), letters[i],
+            HORIZONTAL_ALIGNMENT_CENTER, 110, 88, Color("#ffffff"))
 
     var required_found := 0
     for word in required_words:
