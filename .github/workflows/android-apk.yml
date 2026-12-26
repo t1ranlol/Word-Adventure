@@ -78,6 +78,9 @@ jobs:
         run: |
           godot --headless --editor --path . --quit
 
+      - name: Smoke test main scene
+        run: godot --headless --path . --script res://tests/smoke_test.gd
+
       - name: Build APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
