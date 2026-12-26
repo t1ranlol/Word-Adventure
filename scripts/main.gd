@@ -1,87 +1,121 @@
 extends Control
 
-const SAVE_VERSION := 3
-const REQUIRED_WORDS: Array[String] = ["СЛОВО", "СОВА", "ВОЛОС"]
-const PUZZLE_LETTERS: Array[String] = ["С", "Л", "О", "В", "О", "А"]
-const CELL_SIZE_BASE := 54.0
+const SAVE_VERSION := 4
 const HINT_LETTER_COST := 25
 const HINT_WORD_COST := 60
+const LEVELS := [
+    {
+        "words": ["СЛОВО", "СОВА", "ВОЛОС"],
+        "letters": ["С", "Л", "О", "В", "О", "А"],
+        "paths": {
+            "СЛОВО": [Vector2i(1, 1), Vector2i(0, 1)],
+            "СОВА": [Vector2i(1, 1), Vector2i(1, 0)],
+            "ВОЛОС": [Vector2i(3, 1), Vector2i(0, 1)]
+        }
+    },
+    {
+        "words": ["КОТ", "ОКО", "ОСА"],
+        "letters": ["К", "О", "Т", "С", "А"],
+        "paths": {
+            "КОТ": [Vector2i(1, 1), Vector2i(0, 1)],
+            "ОКО": [Vector2i(1, 2), Vector2i(1, 0)],
+            "ОСА": [Vector2i(3, 2), Vector2i(0, 1)]
+        }
+    }
+]
 
 var coins: int = 200
 var level: int = 1
-
+var screen: String = "menu"
 var letters: Array[String] = []
 var dictionary_words: Array[String] = []
 var valid_words: Array[String] = []
+var required_words: Array[String] = []
 var found_words: Array[String] = []
 var extra_words: Array[String] = []
-
 var board_cells: Dictionary = {}
 var revealed_cells: Dictionary = {}
-
 var selected_indices: Array[int] = []
 var current_word: String = ""
 var dragging: bool = false
 var pointer_position: Vector2 = Vector2.ZERO
-
 var wheel_center: Vector2 = Vector2.ZERO
 var wheel_radius: float = 92.0
 var letter_positions: Array[Vector2] = []
-
 var board_origin: Vector2 = Vector2.ZERO
-var board_cell_size: float = CELL_SIZE_BASE
+var board_cell_size: float = 54.0
 var message: String = "Проведи пальцем по буквам"
 var level_completed: bool = false
+var music_volume: float = 0.7
+var sound_volume: float = 0.8
+var last_reward_date: String = ""
+var animation_time: float = 0.0
+var reward_message: String = ""
 
 
 func _ready() -> void:
     anchors_preset = Control.PRESET_FULL_RECT
-    letters = PUZZLE_LETTERS.duplicate()
-    build_crossword()
     load_word_database()
     load_progress()
+    apply_level()
+    check_daily_reward()
     update_valid_words()
     queue_redraw()
 
 
+func _process(delta: float) -> void:
+    animation_time += delta
+    if screen == "game":
+        queue_redraw()
+
+
+func current_level_data() -> Dictionary:
+    return LEVELS[clampi(level - 1, 0, LEVELS.size() - 1)]
+
+
+func apply_level() -> void:
+    var config := current_level_data()
+    required_words.clear()
+    for word in config["words"]:
+        required_words.append(str(word))
+    letters.clear()
+    for letter in config["letters"]:
+        letters.append(str(letter))
+    build_crossword()
+    update_valid_words()
+
+
 func build_crossword() -> void:
     board_cells.clear()
-
-    # Первое настоящее поле: три слова пересекаются в общей сетке.
-    add_word_to_board("СЛОВО", Vector2i(1, 1), Vector2i(0, 1))
-    add_word_to_board("СОВА", Vector2i(1, 1), Vector2i(1, 0))
-    add_word_to_board("ВОЛОС", Vector2i(3, 1), Vector2i(0, 1))
+    var paths: Dictionary = current_level_data()["paths"]
+    for word in required_words:
+        var path: Array = paths[word]
+        add_word_to_board(word, path[0], path[1])
 
 
 func add_word_to_board(word: String, start: Vector2i, step: Vector2i) -> void:
     for i in range(word.length()):
         var cell_pos: Vector2i = start + step * i
-        var letter: String = word.substr(i, 1)
-        board_cells[cell_pos] = letter
+        board_cells[cell_pos] = word.substr(i, 1)
 
 
 func load_word_database() -> void:
     var path := "res://data/words.json"
-
     if not FileAccess.file_exists(path):
         message = "Словарь не найден — доступны слова уровня"
         return
-
     var file := FileAccess.open(path, FileAccess.READ)
     if file == null:
         message = "Не удалось открыть словарь"
         return
-
     var parsed = JSON.parse_string(file.get_as_text())
     if not parsed is Dictionary:
         message = "Ошибка формата словаря"
         return
-
     var raw_words = parsed.get("words", [])
     if not raw_words is Array:
         message = "В словаре нет списка слов"
         return
-
     dictionary_words.clear()
     for item in raw_words:
         if item is String:
@@ -89,18 +123,14 @@ func load_word_database() -> void:
             if word.length() >= 3 and word.length() <= 8 and not dictionary_words.has(word):
                 dictionary_words.append(word)
 
-    # Слова текущего кроссворда должны быть доступны даже при неполном словаре.
-    for required_word in REQUIRED_WORDS:
-        if not dictionary_words.has(required_word):
-            dictionary_words.append(required_word)
-
-    message = "Составь три пересекающихся слова"
-
 
 func update_valid_words() -> void:
     valid_words.clear()
     for word in dictionary_words:
         if can_make_word(word):
+            valid_words.append(word)
+    for word in required_words:
+        if not valid_words.has(word):
             valid_words.append(word)
 
 
@@ -108,47 +138,140 @@ func can_make_word(word: String) -> bool:
     var available: Dictionary = {}
     for letter in letters:
         available[letter] = int(available.get(letter, 0)) + 1
-
     for i in range(word.length()):
         var letter: String = word.substr(i, 1)
         if int(available.get(letter, 0)) <= 0:
             return false
         available[letter] = int(available[letter]) - 1
-
     return true
 
 
 func _draw() -> void:
-    var w: float = size.x
-    var h: float = size.y
-    var font = ThemeDB.fallback_font
+    draw_world_background()
+    if screen == "menu":
+        draw_main_menu()
+    elif screen == "settings":
+        draw_settings()
+    else:
+        draw_game()
 
-    draw_rect(Rect2(Vector2.ZERO, size), Color("#172c25"))
-    draw_rect(Rect2(0, 0, w, h), Color("#263e32"), false, 5.0)
 
-    draw_string(font, Vector2(0, 58), "МИР СЛОВ",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 36, Color("#f4e8bd"))
-    draw_string(font, Vector2(0, 96),
+func draw_world_background() -> void:
+    var w := size.x
+    var h := size.y
+    draw_rect(Rect2(Vector2.ZERO, size), Color("#18372e"))
+    draw_rect(Rect2(0, h * 0.60, w, h * 0.40), Color("#244638"))
+    draw_circle(Vector2(w * 0.82, h * 0.15), min(w, h) * 0.14, Color("#d4bd7d", 0.10))
+    draw_circle(Vector2(w * 0.82, h * 0.15), min(w, h) * 0.095, Color("#d4bd7d", 0.10))
+    for i in range(7):
+        var x := float(i) * w / 6.0
+        var tree_h := h * (0.18 + float((i * 7) % 4) * 0.035)
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x - 45, h * 0.62), Vector2(x, h * 0.62 - tree_h),
+            Vector2(x + 45, h * 0.62)
+        ]), Color("#102b25", 0.55))
+    for i in range(12):
+        var px := fposmod(float(i * 83) + animation_time * 3.0, max(w, 1.0))
+        var py := float((i * 59) % max(int(h), 1))
+        draw_circle(Vector2(px, py), 1.5 + float(i % 3) * 0.5, Color("#f0dfa9", 0.35))
+
+
+func draw_main_menu() -> void:
+    var w := size.x
+    var h := size.y
+    draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.22), "МИР СЛОВ",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 46, Color("#f4e8bd"))
+    draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.22 + 38), "Путешествие начинается со слова",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color("#d9d0b1"))
+    draw_menu_button("ИГРАТЬ", menu_button_rect(0), Color("#b58c50"))
+    draw_menu_button("НАГРАДА ЗА ДЕНЬ", menu_button_rect(1), Color("#536f55"))
+    draw_menu_button("НАСТРОЙКИ", menu_button_rect(2), Color("#536f55"))
+    draw_string(ThemeDB.fallback_font, Vector2(0, h - 42),
         "Уровень %d     Монеты: %d" % [level, coins],
-        HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#ffffff"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 19, Color("#f4e8bd"))
+    if reward_message != "":
+        draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.78),
+            reward_message, HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color("#ffe4a3"))
 
-    draw_string(font, Vector2(0, 143), "СОСТАВЬ СЛОВО",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 27, Color("#e8d8ae"))
-    draw_string(font, Vector2(0, 178), current_word,
-        HORIZONTAL_ALIGNMENT_CENTER, w, 34, Color("#ffe4a3"))
 
+func menu_button_rect(index: int) -> Rect2:
+    var w := min(size.x - 56.0, 330.0)
+    var x := (size.x - w) / 2.0
+    var y := size.y * 0.43 + float(index) * 76.0
+    return Rect2(x, y, w, 58.0)
+
+
+func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
+    draw_rect(Rect2(rect.position + Vector2(0, 5), rect.size), Color("#10251e"))
+    draw_rect(rect, color)
+    draw_rect(rect, Color("#e6d3a3"), false, 2.0)
+    draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, 37),
+        label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 23, Color("#fff4d5"))
+
+
+func draw_settings() -> void:
+    var w := size.x
+    var font = ThemeDB.fallback_font
+    draw_string(font, Vector2(0, 100), "НАСТРОЙКИ",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 34, Color("#f4e8bd"))
+    draw_string(font, Vector2(28, 220), "Музыка", HORIZONTAL_ALIGNMENT_LEFT, w - 56, 23, Color.WHITE)
+    draw_setting_slider(0, music_volume)
+    draw_string(font, Vector2(28, 340), "Звуковые эффекты", HORIZONTAL_ALIGNMENT_LEFT, w - 56, 23, Color.WHITE)
+    draw_setting_slider(1, sound_volume)
+    draw_string(font, Vector2(30, 455), "Регуляторы сохраняются автоматически.",
+        HORIZONTAL_ALIGNMENT_LEFT, w - 60, 16, Color("#d9d0b1"))
+    draw_string(font, Vector2(30, 482), "Аудиофайлы будут подключены отдельно.",
+        HORIZONTAL_ALIGNMENT_LEFT, w - 60, 16, Color("#d9d0b1"))
+    draw_menu_button("НАЗАД", Rect2(30, size.y - 115, w - 60, 58), Color("#536f55"))
+
+
+func setting_slider_rect(index: int) -> Rect2:
+    return Rect2(30, 250.0 + float(index) * 120.0, size.x - 60.0, 22.0)
+
+
+func draw_setting_slider(index: int, value: float) -> void:
+    var rect := setting_slider_rect(index)
+    draw_rect(rect, Color("#142b23"))
+    draw_rect(Rect2(rect.position, Vector2(rect.size.x * value, rect.size.y)), Color("#b58c50"))
+    draw_rect(rect, Color("#e6d3a3"), false, 2.0)
+    draw_circle(Vector2(rect.position.x + rect.size.x * value, rect.position.y + rect.size.y / 2.0), 13, Color("#f4e8bd"))
+
+
+func draw_game() -> void:
+    var w := size.x
+    var h := size.y
+    var font = ThemeDB.fallback_font
+    draw_string(font, Vector2(0, 54), "МИР СЛОВ",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 34, Color("#f4e8bd"))
+    draw_string(font, Vector2(0, 91), "Уровень %d     Монеты: %d" % [level, coins],
+        HORIZONTAL_ALIGNMENT_CENTER, w, 22, Color.WHITE)
+    draw_menu_button("МЕНЮ", Rect2(12, 14, 92, 42), Color("#536f55"))
+    draw_string(font, Vector2(0, 142), "СОСТАВЬ СЛОВО",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 25, Color("#e8d8ae"))
+    draw_string(font, Vector2(0, 176), current_word,
+        HORIZONTAL_ALIGNMENT_CENTER, w, 32, Color("#ffe4a3"))
     draw_hint_button(font, 0)
     draw_hint_button(font, 1)
 
-    board_cell_size = max(36.0, min(CELL_SIZE_BASE, (w - 48.0) / 5.0, (h - 520.0) / 4.0))
-    board_origin = Vector2((w - board_cell_size * 5.0) / 2.0, 240.0)
+    var min_x := 99
+    var max_x := 0
+    var min_y := 99
+    var max_y := 0
+    for cell_pos in board_cells.keys():
+        min_x = mini(min_x, cell_pos.x)
+        max_x = maxi(max_x, cell_pos.x)
+        min_y = mini(min_y, cell_pos.y)
+        max_y = maxi(max_y, cell_pos.y)
+    var cols := max_x - min_x + 1
+    var rows := max_y - min_y + 1
+    board_cell_size = max(34.0, min(58.0, (w - 48.0) / float(cols), (h - 535.0) / float(rows)))
+    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 270.0)
 
-    draw_string(font, Vector2(0, 238), "КРОССВОРД",
+    draw_string(font, Vector2(0, 258), "КРОССВОРД",
         HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("#f4e8bd"))
-
     for cell_pos in board_cells.keys():
         var rect := Rect2(
-            board_origin + Vector2(cell_pos.x - 1, cell_pos.y - 1) * board_cell_size,
+            board_origin + Vector2(cell_pos.x - min_x, cell_pos.y - min_y) * board_cell_size,
             Vector2(board_cell_size - 3.0, board_cell_size - 3.0)
         )
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
@@ -157,63 +280,63 @@ func _draw() -> void:
     wheel_center = Vector2(w / 2.0, h - 164.0)
     wheel_radius = min(w * 0.235, 92.0)
     letter_positions.clear()
-
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
-        var pos: Vector2 = wheel_center + Vector2(cos(angle), sin(angle)) * wheel_radius
-        letter_positions.append(pos)
-
+        letter_positions.append(wheel_center + Vector2(cos(angle), sin(angle)) * wheel_radius)
     draw_string(font, Vector2(0, wheel_center.y - wheel_radius - 37.0),
-        "БУКВЫ", HORIZONTAL_ALIGNMENT_CENTER, w, 21, Color("#f4e8bd"))
+        "БУКВЫ", HORIZONTAL_ALIGNMENT_CENTER, w, 20, Color("#f4e8bd"))
 
     if selected_indices.size() > 0:
         for i in range(selected_indices.size() - 1):
-            draw_line(letter_positions[selected_indices[i]],
-                letter_positions[selected_indices[i + 1]],
+            draw_line(letter_positions[selected_indices[i]], letter_positions[selected_indices[i + 1]],
                 Color("#f5d58c"), 7.0, true)
         if dragging:
             draw_line(letter_positions[selected_indices[-1]], pointer_position,
                 Color("#f5d58c"), 7.0, true)
-
     for i in range(letters.size()):
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
-        var fill: Color = Color("#d6b879") if chosen else Color("#426653")
-        draw_circle(pos + Vector2(0, 4), 41.0, Color("#0c1b15"))
-        draw_circle(pos, 40.0, fill)
-        draw_arc(pos, 40.0, 0, TAU, 48, Color("#f4e8bd"), 3.0)
+        var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.015
+        var radius := 40.0 * pulse
+        draw_circle(pos + Vector2(0, 4), radius + 1, Color("#0c1b15"))
+        draw_circle(pos, radius, Color("#d6b879") if chosen else Color("#426653"))
+        draw_arc(pos, radius, 0, TAU, 48, Color("#f4e8bd"), 3.0)
         draw_string(font, pos + Vector2(-16, 12), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 32, 32, Color("#ffffff"))
+            HORIZONTAL_ALIGNMENT_CENTER, 32, 32, Color.WHITE)
 
     var required_found := 0
-    for word in REQUIRED_WORDS:
+    for word in required_words:
         if found_words.has(word):
             required_found += 1
-
     draw_string(font, Vector2(0, h - 53.0),
-        "Слова кроссворда: %d / %d" % [required_found, REQUIRED_WORDS.size()],
-        HORIZONTAL_ALIGNMENT_CENTER, w, 19, Color("#e8d8ae"))
+        "Слова кроссворда: %d / %d" % [required_found, required_words.size()],
+        HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("#e8d8ae"))
     draw_string(font, Vector2(0, h - 25.0), message,
-        HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("#ffffff"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color.WHITE)
+    if level_completed:
+        draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#b58c50"))
+
+
+func continue_button_rect() -> Rect2:
+    return Rect2(24, size.y - 280.0, size.x - 48.0, 54.0)
 
 
 func draw_stone_cell(rect: Rect2, font, letter: String, revealed: bool) -> void:
-    draw_rect(Rect2(rect.position + Vector2(2, 3), rect.size), Color("#111c17"))
-    draw_rect(rect, Color("#927b59"))
-    draw_rect(Rect2(rect.position + Vector2(3, 3), rect.size - Vector2(6, 6)),
-        Color("#b39a70"))
+    draw_rect(Rect2(rect.position + Vector2(2, 4), rect.size), Color("#101d18"))
+    draw_rect(rect, Color("#76654d"))
+    draw_rect(Rect2(rect.position + Vector2(3, 3), rect.size - Vector2(6, 6)), Color("#b39a70"))
+    draw_rect(Rect2(rect.position + Vector2(6, 6), rect.size - Vector2(12, 12)), Color("#c4ad82"))
+    draw_line(rect.position + Vector2(5, 7), rect.position + Vector2(rect.size.x - 6, 7),
+        Color("#e5d3aa", 0.65), 2.0)
     draw_rect(rect, Color("#e0c99a"), false, 2.0)
-
     if revealed:
         draw_string(font, rect.position + Vector2(0, rect.size.y * 0.70),
-            letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 25, Color("#24362b"))
+            letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, min(30, int(rect.size.y * 0.58)), Color("#24362b"))
 
 
 func hint_button_rect(index: int) -> Rect2:
-    var w: float = size.x
-    var button_width: float = (w - 36.0) / 2.0
-    var x: float = 12.0 + float(index) * (button_width + 12.0)
-    return Rect2(x, 188.0, button_width, 48.0)
+    var button_width := (size.x - 36.0) / 2.0
+    return Rect2(12.0 + float(index) * (button_width + 12.0), 196.0, button_width, 48.0)
 
 
 func draw_hint_button(font, index: int) -> void:
@@ -228,65 +351,105 @@ func draw_hint_button(font, index: int) -> void:
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
-            start_selection(event.position)
+            handle_press(event.position)
         else:
             finish_selection()
     elif event is InputEventScreenDrag:
-        update_selection(event.position)
+        if screen == "settings":
+            adjust_setting(event.position)
+        else:
+            update_selection(event.position)
     elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
         if event.pressed:
-            start_selection(event.position)
+            handle_press(event.position)
         else:
             finish_selection()
-    elif event is InputEventMouseMotion and dragging:
-        update_selection(event.position)
+    elif event is InputEventMouseMotion:
+        if screen == "settings" and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+            adjust_setting(event.position)
+        elif dragging:
+            update_selection(event.position)
 
 
-func start_selection(pos: Vector2) -> void:
-    if level_completed:
+func handle_press(pos: Vector2) -> void:
+    if screen == "menu":
+        if menu_button_rect(0).has_point(pos):
+            screen = "game"
+            message = "Проведи пальцем по буквам"
+        elif menu_button_rect(1).has_point(pos):
+            check_daily_reward(true)
+        elif menu_button_rect(2).has_point(pos):
+            screen = "settings"
+        queue_redraw()
         return
 
+    if screen == "settings":
+        if Rect2(30, size.y - 115, size.x - 60, 58).has_point(pos):
+            screen = "menu"
+        else:
+            adjust_setting(pos)
+        queue_redraw()
+        return
+
+    if Rect2(12, 14, 92, 42).has_point(pos):
+        screen = "menu"
+        queue_redraw()
+        return
+    if level_completed and continue_button_rect().has_point(pos):
+        go_to_next_level()
+        return
     if hint_button_rect(0).has_point(pos):
         use_letter_hint()
         return
     if hint_button_rect(1).has_point(pos):
         use_word_hint()
         return
+    if level_completed:
+        return
 
     selected_indices.clear()
     current_word = ""
     pointer_position = pos
     dragging = false
-
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 51.0:
+        if pos.distance_to(letter_positions[i]) < 53.0:
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
             break
-
     queue_redraw()
+
+
+func adjust_setting(pos: Vector2) -> void:
+    for i in range(2):
+        var rect := setting_slider_rect(i)
+        if rect.grow(18).has_point(pos):
+            var value := clampf((pos.x - rect.position.x) / rect.size.x, 0.0, 1.0)
+            if i == 0:
+                music_volume = value
+            else:
+                sound_volume = value
+            save_progress()
+            queue_redraw()
+            return
 
 
 func update_selection(pos: Vector2) -> void:
     if not dragging:
         return
-
     pointer_position = pos
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 51.0:
+        if pos.distance_to(letter_positions[i]) < 53.0:
             if not selected_indices.has(i):
                 selected_indices.append(i)
                 current_word += letters[i]
             break
-
     queue_redraw()
 
 
 func finish_selection() -> void:
     if not dragging:
         return
-
     dragging = false
     submit_word(current_word)
     current_word = ""
@@ -298,16 +461,13 @@ func finish_selection() -> void:
 func submit_word(word: String) -> void:
     if word.is_empty():
         return
-
     if not valid_words.has(word):
         message = "Такого слова нет в словаре"
         return
-
     if found_words.has(word) or extra_words.has(word):
         message = "Это слово уже найдено"
         return
-
-    if REQUIRED_WORDS.has(word):
+    if required_words.has(word):
         found_words.append(word)
         reveal_word(word)
         coins += 10
@@ -320,12 +480,11 @@ func submit_word(word: String) -> void:
 
 
 func reveal_word(word: String) -> void:
-    if word == "СЛОВО":
-        reveal_path(Vector2i(1, 1), Vector2i(0, 1), word.length())
-    elif word == "СОВА":
-        reveal_path(Vector2i(1, 1), Vector2i(1, 0), word.length())
-    elif word == "ВОЛОС":
-        reveal_path(Vector2i(3, 1), Vector2i(0, 1), word.length())
+    var paths: Dictionary = current_level_data()["paths"]
+    if not paths.has(word):
+        return
+    var path: Array = paths[word]
+    reveal_path(path[0], path[1], word.length())
 
 
 func reveal_path(start: Vector2i, step: Vector2i, count: int) -> void:
@@ -334,34 +493,45 @@ func reveal_path(start: Vector2i, step: Vector2i, count: int) -> void:
 
 
 func check_level_complete() -> void:
-    for word in REQUIRED_WORDS:
+    for word in required_words:
         if not found_words.has(word):
             return
+    if not level_completed:
+        level_completed = true
+        message = "Уровень пройден! Все слова найдены"
+        coins += 25
+        save_progress()
 
-    level_completed = true
-    message = "Уровень пройден! Все слова найдены"
-    coins += 25
-    save_progress()
+
+func go_to_next_level() -> void:
+    if level < LEVELS.size():
+        level += 1
+        found_words.clear()
+        extra_words.clear()
+        revealed_cells.clear()
+        level_completed = false
+        apply_level()
+        message = "Новый уровень! Составь слова"
+        save_progress()
+    else:
+        message = "Следующие уровни уже готовятся"
+    queue_redraw()
 
 
 func use_letter_hint() -> void:
+    if level_completed:
+        return
     if coins < HINT_LETTER_COST:
         message = "Не хватает монет на подсказку"
         queue_redraw()
         return
-
-    for word in REQUIRED_WORDS:
+    var paths: Dictionary = current_level_data()["paths"]
+    for word in required_words:
         if found_words.has(word):
             continue
-        var start := Vector2i(1, 1)
-        var step := Vector2i(0, 1)
-        if word == "СОВА":
-            step = Vector2i(1, 0)
-        elif word == "ВОЛОС":
-            start = Vector2i(3, 1)
-
+        var path: Array = paths[word]
         for i in range(word.length()):
-            var cell_pos: Vector2i = start + step * i
+            var cell_pos: Vector2i = path[0] + path[1] * i
             if not bool(revealed_cells.get(cell_pos, false)):
                 coins -= HINT_LETTER_COST
                 revealed_cells[cell_pos] = true
@@ -369,21 +539,20 @@ func use_letter_hint() -> void:
                 save_progress()
                 queue_redraw()
                 return
-
     message = "Все буквы уже открыты"
     queue_redraw()
 
 
 func use_word_hint() -> void:
+    if level_completed:
+        return
     if coins < HINT_WORD_COST:
         message = "Не хватает монет на подсказку"
         queue_redraw()
         return
-
-    for word in REQUIRED_WORDS:
+    for word in required_words:
         if found_words.has(word):
             continue
-
         coins -= HINT_WORD_COST
         found_words.append(word)
         reveal_word(word)
@@ -392,8 +561,19 @@ func use_word_hint() -> void:
         save_progress()
         queue_redraw()
         return
-
     message = "Все слова уже найдены"
+    queue_redraw()
+
+
+func check_daily_reward(force_message: bool = false) -> void:
+    var today := Time.get_date_string_from_system()
+    if last_reward_date != today:
+        last_reward_date = today
+        coins += 30
+        reward_message = "Ежедневная награда: +30 монет!"
+        save_progress()
+    elif force_message:
+        reward_message = "Награда уже получена сегодня. Возвращайся завтра!"
     queue_redraw()
 
 
@@ -404,12 +584,13 @@ func save_progress() -> void:
         "level": level,
         "found_words": found_words,
         "extra_words": extra_words,
-        "revealed_cells": []
+        "revealed_cells": [],
+        "last_reward_date": last_reward_date,
+        "music_volume": music_volume,
+        "sound_volume": sound_volume
     }
-
     for cell_pos in revealed_cells.keys():
         data["revealed_cells"].append([cell_pos.x, cell_pos.y])
-
     var file := FileAccess.open("user://progress.json", FileAccess.WRITE)
     if file:
         file.store_string(JSON.stringify(data))
@@ -418,40 +599,35 @@ func save_progress() -> void:
 func load_progress() -> void:
     if not FileAccess.file_exists("user://progress.json"):
         return
-
     var file := FileAccess.open("user://progress.json", FileAccess.READ)
     if file == null:
         return
-
     var data = JSON.parse_string(file.get_as_text())
     if not data is Dictionary:
         return
-
     coins = int(data.get("coins", 200))
-    level = int(data.get("level", 1))
-
+    level = clampi(int(data.get("level", 1)), 1, LEVELS.size())
+    last_reward_date = str(data.get("last_reward_date", ""))
+    music_volume = clampf(float(data.get("music_volume", 0.7)), 0.0, 1.0)
+    sound_volume = clampf(float(data.get("sound_volume", 0.8)), 0.0, 1.0)
     if int(data.get("save_version", 0)) < SAVE_VERSION:
         found_words.clear()
         extra_words.clear()
         revealed_cells.clear()
         save_progress()
         return
-
     found_words.assign(data.get("found_words", []))
     extra_words.assign(data.get("extra_words", []))
-
     var saved_cells = data.get("revealed_cells", [])
     if saved_cells is Array:
         for pair in saved_cells:
             if pair is Array and pair.size() == 2:
                 revealed_cells[Vector2i(int(pair[0]), int(pair[1]))] = true
-
     for word in found_words:
-        if REQUIRED_WORDS.has(word):
+        if required_words.has(word):
             reveal_word(word)
-
     level_completed = true
-    for word in REQUIRED_WORDS:
+    for word in required_words:
         if not found_words.has(word):
             level_completed = false
             break
