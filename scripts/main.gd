@@ -206,7 +206,7 @@ func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
     draw_rect(rect, color)
     draw_rect(Rect2(rect.position + Vector2(4, 4), Vector2(rect.size.x - 8, rect.size.y * 0.34)),
         Color("#ffffff", 0.22))
-    draw_rect(rect, Color("#fff4b0"), false, 4.0)
+    draw_rect(rect, Color("#fff7bd"), false, 4.0)
     draw_rect(rect.grow(-5.0), Color("#ffffff", 0.20), false, 2.0)
     draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y * 0.66),
         label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 44, Color("#ffffff"))
@@ -278,9 +278,6 @@ func draw_game() -> void:
 
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
-    else:
-        
-
     wheel_center = Vector2(w / 2.0, h - 190.0)
     wheel_radius = min(w * 0.31, 126.0)
     letter_positions.clear()
