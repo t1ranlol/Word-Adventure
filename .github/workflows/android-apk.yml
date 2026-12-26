@@ -80,12 +80,12 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
-          mkdir -p build
+          mkdir -p game/build
           godot --headless --verbose --path game --export-debug "Android" build/WordAdventure.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Word-Adventure-APK
-          path: build/WordAdventure.apk
+          path: game/build/WordAdventure.apk
           if-no-files-found: error
