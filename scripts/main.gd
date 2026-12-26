@@ -140,10 +140,10 @@ func _draw() -> void:
     draw_hint_button(font, 0)
     draw_hint_button(font, 1)
 
-    board_cell_size = min(CELL_SIZE_BASE, (w - 48.0) / 5.0)
-    board_origin = Vector2((w - board_cell_size * 5.0) / 2.0, 226.0)
+    board_cell_size = max(30.0, min(CELL_SIZE_BASE, (w - 48.0) / 5.0, (h - 530.0) / 4.0))
+    board_origin = Vector2((w - board_cell_size * 5.0) / 2.0, 240.0)
 
-    draw_string(font, Vector2(0, 216), "КРОССВОРД",
+    draw_string(font, Vector2(0, 230), "КРОССВОРД",
         HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("#f4e8bd"))
 
     for cell_pos in board_cells.keys():
@@ -320,10 +320,6 @@ func submit_word(word: String) -> void:
 
 
 func reveal_word(word: String) -> void:
-    for cell_pos in board_cells.keys():
-        # Находим все клетки этого слова через координаты его маршрута.
-        pass
-
     if word == "СЛОВО":
         reveal_path(Vector2i(1, 1), Vector2i(0, 1), word.length())
     elif word == "СОВА":
