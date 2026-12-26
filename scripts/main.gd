@@ -44,7 +44,7 @@ var wheel_radius: float = 92.0
 var letter_positions: Array[Vector2] = []
 var board_origin: Vector2 = Vector2.ZERO
 var board_cell_size: float = 78.0
-var message: String = "Проведи пальцем по буквам"
+var message: String = ""
 var level_completed: bool = false
 var music_volume: float = 0.7
 var sound_volume: float = 0.8
@@ -313,10 +313,10 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    board_cell_size = 88.0
-    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 385.0)
+    board_cell_size = 134.0
+    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 300.0)
 
-    draw_string(font, Vector2(0, 365), "КРОССВОРД",
+    draw_string(font, Vector2(0, 280), "КРОССВОРД",
         HORIZONTAL_ALIGNMENT_CENTER, w, 42, Color("#fff4b0"))
     for cell_pos in board_cells.keys():
         var rect := Rect2(
@@ -328,8 +328,8 @@ func draw_game() -> void:
 
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
-    wheel_center = Vector2(w / 2.0, h - 230.0)
-    wheel_radius = 140.0
+    wheel_center = Vector2(w / 2.0, h - 180.0)
+    wheel_radius = 130.0
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
@@ -345,7 +345,7 @@ func draw_game() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 60.0 * pulse
+        var radius := 55.0 * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 5.0)
@@ -357,8 +357,6 @@ func draw_game() -> void:
     for word in required_words:
         if found_words.has(word):
             required_found += 1
-    draw_string(font, Vector2(0, 865), message,
-        HORIZONTAL_ALIGNMENT_CENTER, w, 26, Color("#ffffff"))
     draw_string(font, Vector2(0, 315),
         "НАЙДЕНО: %d ИЗ %d" % [required_found, required_words.size()],
         HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#fff4b0"))
@@ -436,7 +434,7 @@ func handle_press(pos: Vector2) -> void:
     if screen == "menu":
         if menu_button_rect(0).has_point(pos):
             screen = "game"
-            message = "Проведи пальцем по буквам"
+            message = ""
         elif menu_button_rect(1).has_point(pos):
             check_daily_reward(true)
         elif menu_button_rect(2).has_point(pos):
