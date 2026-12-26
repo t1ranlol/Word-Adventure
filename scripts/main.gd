@@ -158,10 +158,7 @@ func _draw() -> void:
 
 
 func draw_world_background() -> void:
-    if screen == "game":
-        draw_forest_background()
-    else:
-        draw_menu_background()
+    draw_rect(Rect2(Vector2.ZERO, size), Color("#b9e6a5"))
 
 
 func draw_menu_background() -> void:
@@ -300,10 +297,10 @@ func draw_game() -> void:
     var font = ThemeDB.fallback_font
     draw_game_hud(font, w)
     draw_menu_button("МЕНЮ", game_menu_button_rect(), Color("#00aeea"))
-    draw_string(font, Vector2(0, 390), "СОСТАВЬ СЛОВО",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 64, Color("#fff4b0"))
-    draw_string(font, Vector2(0, 462), current_word,
-        HORIZONTAL_ALIGNMENT_CENTER, w, 76, Color("#fff27a"))
+    draw_string(font, Vector2(0, 230), "СОСТАВЬ СЛОВО",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 54, Color("#fff4b0"))
+    draw_string(font, Vector2(0, 292), current_word,
+        HORIZONTAL_ALIGNMENT_CENTER, w, 62, Color("#fff27a"))
 
     var min_x := 99
     var max_x := 0
@@ -316,11 +313,11 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    board_cell_size = max(58.0, min(90.0, (w - 48.0) / float(cols), (h * 0.22) / float(rows)))
-    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 550.0)
+    board_cell_size = 144.0
+    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 560.0)
 
-    draw_string(font, Vector2(0, 522), "КРОССВОРД",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 46, Color("#fff4b0"))
+    draw_string(font, Vector2(0, 520), "КРОССВОРД",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 42, Color("#fff4b0"))
     for cell_pos in board_cells.keys():
         var rect := Rect2(
             board_origin + Vector2(cell_pos.x - min_x, cell_pos.y - min_y) * board_cell_size,
@@ -331,8 +328,8 @@ func draw_game() -> void:
 
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
-    wheel_center = Vector2(w / 2.0, h * 0.867)
-    wheel_radius = min(w * 0.36, 180.0)
+    wheel_center = Vector2(w / 2.0, 390.0)
+    wheel_radius = 110.0
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
@@ -340,46 +337,46 @@ func draw_game() -> void:
     if selected_indices.size() > 0:
         for i in range(selected_indices.size() - 1):
             draw_line(letter_positions[selected_indices[i]], letter_positions[selected_indices[i + 1]],
-                Color("#fff27a"), 10.0, true)
+                Color("#fff27a"), 8.0, true)
         if dragging:
             draw_line(letter_positions[selected_indices[-1]], pointer_position,
-                Color("#fff27a"), 10.0, true)
+                Color("#fff27a"), 8.0, true)
     for i in range(letters.size()):
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 80.0 * pulse
+        var radius := 48.0 * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 5.0)
         draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
-        draw_string(font, pos + Vector2(-42, 30), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 88, 82, Color("#ffffff"))
+        draw_string(font, pos + Vector2(-30, 20), letters[i],
+            HORIZONTAL_ALIGNMENT_CENTER, 60, 52, Color("#ffffff"))
 
     var required_found := 0
     for word in required_words:
         if found_words.has(word):
             required_found += 1
-    draw_string(font, Vector2(18, h - 48.0), message,
-        HORIZONTAL_ALIGNMENT_CENTER, w - 36.0, 30, Color("#ffffff"))
-    draw_string(font, Vector2(0, h - 12.0),
+    draw_string(font, Vector2(0, 190), message,
+        HORIZONTAL_ALIGNMENT_CENTER, w, 26, Color("#ffffff"))
+    draw_string(font, Vector2(0, 330),
         "НАЙДЕНО: %d ИЗ %d" % [required_found, required_words.size()],
-        HORIZONTAL_ALIGNMENT_CENTER, w, 26, Color("#fff4b0"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#fff4b0"))
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
 
 func game_menu_button_rect() -> Rect2:
-    return Rect2(14.0, 18.0, 220.0, 118.0)
+    return Rect2(18.0, 102.0, 210.0, 82.0)
 
 func draw_game_hud(font, w: float) -> void:
-    draw_string(font, Vector2(18, 88), "УРОВЕНЬ %d" % level,
-        HORIZONTAL_ALIGNMENT_LEFT, w * 0.48, 52, Color("#ffffff"))
+    draw_string(font, Vector2(18, 58), "УРОВЕНЬ %d" % level,
+        HORIZONTAL_ALIGNMENT_LEFT, w * 0.48, 42, Color("#ffffff"))
     var coin_center := Vector2(w - 118.0, 54.0)
-    draw_circle(coin_center, 24.0, Color("#ffdf32"))
-    draw_arc(coin_center, 24.0, 0, TAU, 48, Color("#fff7b0"), 4.0)
-    draw_circle(coin_center, 14.0, Color("#ffad18"))
-    draw_string(font, Vector2(w - 84.0, 74.0), str(coins),
-        HORIZONTAL_ALIGNMENT_LEFT, 78.0, 48, Color("#ffffff"))
+    draw_circle(coin_center, 22.0, Color("#ffdf32"))
+    draw_arc(coin_center, 22.0, 0, TAU, 48, Color("#fff7b0"), 4.0)
+    draw_circle(coin_center, 13.0, Color("#ffad18"))
+    draw_string(font, Vector2(w - 84.0, 68.0), str(coins),
+        HORIZONTAL_ALIGNMENT_LEFT, 78.0, 44, Color("#ffffff"))
 
 func continue_button_rect() -> Rect2:
     return Rect2(18.0, size.y - 190.0, size.x - 36.0, 150.0)
@@ -470,7 +467,7 @@ func handle_press(pos: Vector2) -> void:
     pointer_position = pos
     dragging = false
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 126.0:
+        if pos.distance_to(letter_positions[i]) < 58.0:
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
@@ -497,7 +494,7 @@ func update_selection(pos: Vector2) -> void:
         return
     pointer_position = pos
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 126.0:
+        if pos.distance_to(letter_positions[i]) < 58.0:
             if not selected_indices.has(i):
                 selected_indices.append(i)
                 current_word += letters[i]
