@@ -357,25 +357,24 @@ func draw_game() -> void:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
 
 func shuffle_button_center() -> Vector2:
-    return Vector2(size.x - 55.0, wheel_center.y - 170.0)
+    return Vector2(size.x - 90.0, wheel_center.y - 170.0)
 
 
 func draw_shuffle_button() -> void:
     var center := shuffle_button_center()
-    draw_circle(center + Vector2(0, 4), 42.0, Color("#17143f", 0.28))
-    draw_circle(center, 40.0, Color("#ffffff", 0.58))
-    draw_arc(center, 40.0, 0.0, TAU, 48, Color("#ffffff", 0.88), 3.0)
-    draw_arc(center, 34.0, 0.0, TAU, 48, Color("#b7c1c8", 0.45), 2.0)
+    draw_circle(center + Vector2(0, 5), 73.0, Color("#17143f", 0.28))
+    draw_circle(center, 70.0, Color("#ffffff", 0.58))
+    draw_arc(center, 70.0, 0.0, TAU, 64, Color("#ffffff", 0.88), 4.0)
+    draw_arc(center, 60.0, 0.0, TAU, 64, Color("#b7c1c8", 0.45), 3.0)
     var gray := Color("#69747c")
-    draw_line(center + Vector2(-17, -11), center + Vector2(10, 11), gray, 5.0, true)
-    draw_line(center + Vector2(-17, 11), center + Vector2(10, -11), gray, 5.0, true)
+    draw_line(center + Vector2(-30, -19), center + Vector2(18, 19), gray, 8.0, true)
+    draw_line(center + Vector2(-30, 19), center + Vector2(18, -19), gray, 8.0, true)
     draw_colored_polygon(PackedVector2Array([
-        center + Vector2(7, 3), center + Vector2(20, 11), center + Vector2(8, 18)
+        center + Vector2(12, 5), center + Vector2(35, 19), center + Vector2(14, 32)
     ]), gray)
     draw_colored_polygon(PackedVector2Array([
-        center + Vector2(7, -18), center + Vector2(20, -11), center + Vector2(8, -3)
+        center + Vector2(12, -32), center + Vector2(35, -19), center + Vector2(14, -5)
     ]), gray)
-
 
 func game_menu_button_rect() -> Rect2:
     return Rect2(24.0, 108.0, 270.0, 104.0)
@@ -484,7 +483,7 @@ func handle_press(pos: Vector2) -> void:
         screen = "menu"
         queue_redraw()
         return
-    if pos.distance_to(shuffle_button_center()) <= 44.0:
+    if pos.distance_to(shuffle_button_center()) <= 74.0:
         letters.shuffle()
         selected_indices.clear()
         current_word = ""
