@@ -367,13 +367,13 @@ func game_menu_button_rect() -> Rect2:
     return Rect2(24.0, 108.0, 270.0, 104.0)
 
 func draw_game_hud(font, w: float) -> void:
-    draw_string(font, Vector2(24, 64), "УРОВЕНЬ %d" % level,
+    draw_string(font, Vector2(31, 64), "УРОВЕНЬ %d" % level,
         HORIZONTAL_ALIGNMENT_LEFT, w * 0.48, 42, Color("#ffffff"))
-    var coin_center := Vector2(w - 124.0, 60.0)
+    var coin_center := Vector2(w - 131.0, 60.0)
     draw_circle(coin_center, 22.0, Color("#ffdf32"))
     draw_arc(coin_center, 22.0, 0, TAU, 48, Color("#fff7b0"), 4.0)
     draw_circle(coin_center, 13.0, Color("#ffad18"))
-    draw_string(font, Vector2(w - 90.0, 74.0), str(coins),
+    draw_string(font, Vector2(w - 97.0, 74.0), str(coins),
         HORIZONTAL_ALIGNMENT_LEFT, 78.0, 44, Color("#ffffff"))
 
 func continue_button_rect() -> Rect2:
