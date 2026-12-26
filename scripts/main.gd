@@ -3,7 +3,7 @@ extends Control
 const SAVE_VERSION := 3
 const REQUIRED_WORDS: Array[String] = ["СЛОВО", "СОВА", "ВОЛОС"]
 const PUZZLE_LETTERS: Array[String] = ["С", "Л", "О", "В", "О", "А"]
-const CELL_SIZE_BASE := 44.0
+const CELL_SIZE_BASE := 54.0
 const HINT_LETTER_COST := 25
 const HINT_WORD_COST := 60
 
@@ -25,7 +25,7 @@ var dragging: bool = false
 var pointer_position: Vector2 = Vector2.ZERO
 
 var wheel_center: Vector2 = Vector2.ZERO
-var wheel_radius: float = 90.0
+var wheel_radius: float = 92.0
 var letter_positions: Array[Vector2] = []
 
 var board_origin: Vector2 = Vector2.ZERO
@@ -127,23 +127,23 @@ func _draw() -> void:
     draw_rect(Rect2(0, 0, w, h), Color("#263e32"), false, 5.0)
 
     draw_string(font, Vector2(0, 58), "МИР СЛОВ",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 32, Color("#f4e8bd"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 36, Color("#f4e8bd"))
     draw_string(font, Vector2(0, 96),
         "Уровень %d     Монеты: %d" % [level, coins],
-        HORIZONTAL_ALIGNMENT_CENTER, w, 20, Color("#ffffff"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#ffffff"))
 
     draw_string(font, Vector2(0, 143), "СОСТАВЬ СЛОВО",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 23, Color("#e8d8ae"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 27, Color("#e8d8ae"))
     draw_string(font, Vector2(0, 178), current_word,
-        HORIZONTAL_ALIGNMENT_CENTER, w, 29, Color("#ffe4a3"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 34, Color("#ffe4a3"))
 
     draw_hint_button(font, 0)
     draw_hint_button(font, 1)
 
-    board_cell_size = max(30.0, min(CELL_SIZE_BASE, (w - 48.0) / 5.0, (h - 530.0) / 4.0))
+    board_cell_size = max(36.0, min(CELL_SIZE_BASE, (w - 48.0) / 5.0, (h - 520.0) / 4.0))
     board_origin = Vector2((w - board_cell_size * 5.0) / 2.0, 240.0)
 
-    draw_string(font, Vector2(0, 230), "КРОССВОРД",
+    draw_string(font, Vector2(0, 238), "КРОССВОРД",
         HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("#f4e8bd"))
 
     for cell_pos in board_cells.keys():
@@ -154,8 +154,8 @@ func _draw() -> void:
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
             bool(revealed_cells.get(cell_pos, false)))
 
-    wheel_center = Vector2(w / 2.0, h - 160.0)
-    wheel_radius = min(w * 0.25, 92.0)
+    wheel_center = Vector2(w / 2.0, h - 164.0)
+    wheel_radius = min(w * 0.235, 92.0)
     letter_positions.clear()
 
     for i in range(letters.size()):
@@ -164,7 +164,7 @@ func _draw() -> void:
         letter_positions.append(pos)
 
     draw_string(font, Vector2(0, wheel_center.y - wheel_radius - 37.0),
-        "БУКВЫ", HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("#f4e8bd"))
+        "БУКВЫ", HORIZONTAL_ALIGNMENT_CENTER, w, 21, Color("#f4e8bd"))
 
     if selected_indices.size() > 0:
         for i in range(selected_indices.size() - 1):
@@ -179,11 +179,11 @@ func _draw() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var fill: Color = Color("#d6b879") if chosen else Color("#426653")
-        draw_circle(pos + Vector2(0, 3), 34.0, Color("#0c1b15"))
-        draw_circle(pos, 33.0, fill)
-        draw_arc(pos, 33.0, 0, TAU, 48, Color("#f4e8bd"), 3.0)
-        draw_string(font, pos + Vector2(-14, 10), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 28, 27, Color("#ffffff"))
+        draw_circle(pos + Vector2(0, 4), 41.0, Color("#0c1b15"))
+        draw_circle(pos, 40.0, fill)
+        draw_arc(pos, 40.0, 0, TAU, 48, Color("#f4e8bd"), 3.0)
+        draw_string(font, pos + Vector2(-16, 12), letters[i],
+            HORIZONTAL_ALIGNMENT_CENTER, 32, 32, Color("#ffffff"))
 
     var required_found := 0
     for word in REQUIRED_WORDS:
@@ -192,9 +192,9 @@ func _draw() -> void:
 
     draw_string(font, Vector2(0, h - 53.0),
         "Слова кроссворда: %d / %d" % [required_found, REQUIRED_WORDS.size()],
-        HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color("#e8d8ae"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 19, Color("#e8d8ae"))
     draw_string(font, Vector2(0, h - 25.0), message,
-        HORIZONTAL_ALIGNMENT_CENTER, w, 16, Color("#ffffff"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color("#ffffff"))
 
 
 func draw_stone_cell(rect: Rect2, font, letter: String, revealed: bool) -> void:
@@ -213,7 +213,7 @@ func hint_button_rect(index: int) -> Rect2:
     var w: float = size.x
     var button_width: float = (w - 36.0) / 2.0
     var x: float = 12.0 + float(index) * (button_width + 12.0)
-    return Rect2(x, 185.0, button_width, 32.0)
+    return Rect2(x, 188.0, button_width, 48.0)
 
 
 func draw_hint_button(font, index: int) -> void:
@@ -221,8 +221,8 @@ func draw_hint_button(font, index: int) -> void:
     draw_rect(rect, Color("#354f40"))
     draw_rect(rect, Color("#bda779"), false, 2.0)
     var label := "Буква · %d" % HINT_LETTER_COST if index == 0 else "Слово · %d" % HINT_WORD_COST
-    draw_string(font, rect.position + Vector2(0, 22), label,
-        HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 16, Color("#fff1cc"))
+    draw_string(font, rect.position + Vector2(0, 32), label,
+        HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 21, Color("#fff1cc"))
 
 
 func _input(event: InputEvent) -> void:
@@ -259,7 +259,7 @@ func start_selection(pos: Vector2) -> void:
     dragging = false
 
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 43.0:
+        if pos.distance_to(letter_positions[i]) < 51.0:
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
@@ -274,7 +274,7 @@ func update_selection(pos: Vector2) -> void:
 
     pointer_position = pos
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 43.0:
+        if pos.distance_to(letter_positions[i]) < 51.0:
             if not selected_indices.has(i):
                 selected_indices.append(i)
                 current_word += letters[i]
