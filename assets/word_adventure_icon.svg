@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0879d8"/><stop offset=".48" stop-color="#16c8e3"/><stop offset="1" stop-color="#075b87"/></linearGradient>
+ <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".72" stop-color="#f2f5ff"/><stop offset="1" stop-color="#b9c9df"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#53b7f4"/><stop offset="1" stop-color="#12679d"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#sky)"/>
+<circle cx="92" cy="106" r="37" fill="#d9f7ff" opacity=".8"/>
+<circle cx="123" cy="119" r="28" fill="#d9f7ff" opacity=".8"/>
+<circle cx="405" cy="94" r="35" fill="#d9f7ff" opacity=".65"/>
+<path d="M0 292 100 180l70 82 75-111 100 131 72-83 95 94v219H0Z" fill="url(#mount)"/>
+<path d="m0 330 98-105 69 75 78-95 91 113 77-75 99 97v172H0Z" fill="#08739b" opacity=".75"/>
+<g fill="#064b65" opacity=".8">
+ <path d="M0 390 30 330l30 60h-17l24 44H-7l24-44Z"/><path d="M42 420 75 350l33 70H89l26 48H34l26-48Z"/>
+ <path d="M402 409 435 333l33 76h-19l27 49h-81l27-49Z"/><path d="M458 426 486 365l26 61h-16l22 41h-67l22-41Z"/>
+</g>
+<g fill="#164b83" opacity=".95">
+ <path d="M390 256h13v-38h17v38h13v-52h16v52h12v-68h17v68h9v102H390Z"/>
+ <path d="M398 188v-20l15-18 15 18v20m29 0v-20l15-18 15 18v20"/>
+ <rect x="431" y="286" width="17" height="27" rx="8" fill="#0b315d"/>
+</g>
+<g stroke="#092b46" stroke-width="10" fill="#f7f9ff" opacity=".98">
+ <rect x="55" y="202" width="402" height="244" rx="8" fill="none"/>
+ <path d="M155 202v244M255 202v244M355 202v244M55 283h402M55 364h402" fill="none"/>
+</g>
+<g filter="url(#shadow)">
+ <g transform="rotate(-8 225 160)">
+  <rect x="125" y="62" width="205" height="194" rx="38" fill="#173c61" opacity=".35"/>
+  <rect x="117" y="48" width="205" height="194" rx="38" fill="url(#tile)" stroke="#dce8f8" stroke-width="5"/>
+  <text x="219" y="193" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="132" font-weight="900" fill="#12263e">А</text>
+ </g>
+ <g transform="rotate(-8 165 365)">
+  <rect x="45" y="273" width="190" height="190" rx="36" fill="#173c61" opacity=".35"/>
+  <rect x="38" y="260" width="190" height="190" rx="36" fill="url(#tile)" stroke="#dce8f8" stroke-width="5"/>
+  <text x="133" y="400" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="126" font-weight="900" fill="#12263e">Б</text>
+ </g>
+ <g transform="rotate(8 365 365)">
+  <rect x="277" y="279" width="190" height="190" rx="36" fill="#173c61" opacity=".35"/>
+  <rect x="284" y="266" width="190" height="190" rx="36" fill="url(#tile)" stroke="#dce8f8" stroke-width="5"/>
+  <text x="379" y="405" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="126" font-weight="900" fill="#12263e">В</text>
+ </g>
+</g>
+<g fill="#ffe17a"><path d="m72 164 9 20 20 9-20 9-9 20-9-20-20-9 20-9Z"/><path d="m448 214 8 18 18 8-18 8-8 18-8-18-18-8 18-8Z"/></g>
+<path d="M0 475q80-38 145 37H0Zm512 0q-80-38-145 37h145Z" fill="#35b85d"/>
+</svg>
