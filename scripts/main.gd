@@ -313,10 +313,10 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    board_cell_size = 136.0
-    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 360.0)
+    board_cell_size = 88.0
+    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 385.0)
 
-    draw_string(font, Vector2(0, 340), "КРОССВОРД",
+    draw_string(font, Vector2(0, 365), "КРОССВОРД",
         HORIZONTAL_ALIGNMENT_CENTER, w, 42, Color("#fff4b0"))
     for cell_pos in board_cells.keys():
         var rect := Rect2(
@@ -328,8 +328,8 @@ func draw_game() -> void:
 
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
-    wheel_center = Vector2(w / 2.0, h - 120.0)
-    wheel_radius = 80.0
+    wheel_center = Vector2(w / 2.0, h - 230.0)
+    wheel_radius = 140.0
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
@@ -345,19 +345,19 @@ func draw_game() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 40.0 * pulse
+        var radius := 60.0 * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 5.0)
         draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
-        draw_string(font, pos + Vector2(-31, 20), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 62, 52, Color("#ffffff"))
+        draw_string(font, pos + Vector2(-42, 25), letters[i],
+            HORIZONTAL_ALIGNMENT_CENTER, 84, 68, Color("#ffffff"))
 
     var required_found := 0
     for word in required_words:
         if found_words.has(word):
             required_found += 1
-    draw_string(font, Vector2(0, 215), message,
+    draw_string(font, Vector2(0, 865), message,
         HORIZONTAL_ALIGNMENT_CENTER, w, 26, Color("#ffffff"))
     draw_string(font, Vector2(0, 315),
         "НАЙДЕНО: %d ИЗ %d" % [required_found, required_words.size()],
@@ -467,7 +467,7 @@ func handle_press(pos: Vector2) -> void:
     pointer_position = pos
     dragging = false
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 52.0:
+        if pos.distance_to(letter_positions[i]) < 78.0:
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
@@ -494,7 +494,7 @@ func update_selection(pos: Vector2) -> void:
         return
     pointer_position = pos
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 72.0:
+        if pos.distance_to(letter_positions[i]) < 82.0:
             if not selected_indices.has(i):
                 selected_indices.append(i)
                 current_word += letters[i]
