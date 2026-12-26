@@ -297,8 +297,6 @@ func draw_game() -> void:
     var font = ThemeDB.fallback_font
     draw_game_hud(font, w)
     draw_menu_button("МЕНЮ", game_menu_button_rect(), Color("#00aeea"))
-    draw_string(font, Vector2(0, 245), "СОСТАВЬ СЛОВО",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 54, Color("#fff4b0"))
     draw_string(font, Vector2(0, 300), current_word,
         HORIZONTAL_ALIGNMENT_CENTER, w, 62, Color("#fff27a"))
 
@@ -353,13 +351,6 @@ func draw_game() -> void:
         draw_string(font, pos + Vector2(-80, 47), letters[i],
             HORIZONTAL_ALIGNMENT_CENTER, 160, 130, Color("#ffffff"))
 
-    var required_found := 0
-    for word in required_words:
-        if found_words.has(word):
-            required_found += 1
-    draw_string(font, Vector2(0, 315),
-        "НАЙДЕНО: %d ИЗ %d" % [required_found, required_words.size()],
-        HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#fff4b0"))
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
 
