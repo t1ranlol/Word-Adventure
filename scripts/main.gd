@@ -51,6 +51,7 @@ var sound_volume: float = 0.8
 var last_reward_date: String = ""
 var animation_time: float = 0.0
 var reward_message: String = ""
+var level_transition_remaining: float = -1.0
 
 
 func _ready() -> void:
@@ -66,6 +67,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     animation_time += delta
+    if screen == "game" and level_transition_remaining >= 0.0:
+        level_transition_remaining -= delta
+        if level_transition_remaining <= 0.0:
+            level_transition_remaining = -1.0
+            if level < LEVELS.size():
+                go_to_next_level()
+            else:
+                message = "Все доступные уровни пройдены!"
+                queue_redraw()
     if screen == "game":
         queue_redraw()
 
@@ -322,8 +332,6 @@ func draw_game() -> void:
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
             bool(revealed_cells.get(cell_pos, false)), is_found_cell(cell_pos))
 
-    if level_completed:
-        draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
     wheel_center = Vector2(w / 2.0, h - 480.0)
     wheel_radius = 220.0
     letter_positions.clear()
@@ -351,8 +359,6 @@ func draw_game() -> void:
 
     draw_shuffle_button()
 
-    if level_completed:
-        draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
 
 func shuffle_button_center() -> Vector2:
     return Vector2(size.x - 90.0, wheel_center.y - 170.0)
@@ -386,9 +392,6 @@ func draw_game_hud(font, w: float) -> void:
     draw_circle(coin_center, 13.0, Color("#ffad18"))
     draw_string(font, Vector2(w - 97.0, 74.0), str(coins),
         HORIZONTAL_ALIGNMENT_LEFT, 78.0, 44, Color("#ffffff"))
-
-func continue_button_rect() -> Rect2:
-    return Rect2(18.0, size.y - 190.0, size.x - 36.0, 150.0)
 
 func is_found_cell(cell_pos: Vector2i) -> bool:
     var paths: Dictionary = current_level_data()["paths"]
@@ -490,9 +493,6 @@ func handle_press(pos: Vector2) -> void:
         message = "Буквы перемешаны"
         queue_redraw()
         return
-    if level_completed and continue_button_rect().has_point(pos):
-        go_to_next_level()
-        return
     if level_completed:
         return
 
@@ -588,6 +588,7 @@ func check_level_complete() -> void:
     if not level_completed:
         level_completed = true
         message = "Уровень пройден! Все слова найдены"
+        level_transition_remaining = 4.0
         coins += 25
         save_progress()
 
