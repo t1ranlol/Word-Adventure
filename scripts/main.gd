@@ -43,7 +43,7 @@ var wheel_center: Vector2 = Vector2.ZERO
 var wheel_radius: float = 92.0
 var letter_positions: Array[Vector2] = []
 var board_origin: Vector2 = Vector2.ZERO
-var board_cell_size: float = 54.0
+var board_cell_size: float = 78.0
 var message: String = "Проведи пальцем по буквам"
 var level_completed: bool = false
 var music_volume: float = 0.7
@@ -160,13 +160,13 @@ func _draw() -> void:
 func draw_world_background() -> void:
     var w := size.x
     var h := size.y
-    draw_rect(Rect2(Vector2.ZERO, size), Color("#17245c"))
+    draw_rect(Rect2(Vector2.ZERO, size), Color("#087fba"))
     draw_colored_polygon(PackedVector2Array([
         Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.48), Vector2(0, h * 0.72)
-    ]), Color("#3046a8"))
+    ]), Color("#13a9d6"))
     draw_colored_polygon(PackedVector2Array([
         Vector2(0, h * 0.58), Vector2(w, h * 0.34), Vector2(w, h), Vector2(0, h)
-    ]), Color("#702b91"))
+    ]), Color("#4930a8"))
     draw_circle(Vector2(w * 0.82, h * 0.15), min(w, h) * 0.22, Color("#ffd45e", 0.12))
     draw_circle(Vector2(w * 0.82, h * 0.15), min(w, h) * 0.14, Color("#fff1a8", 0.16))
     for i in range(22):
@@ -182,9 +182,9 @@ func draw_main_menu() -> void:
     var w := size.x
     var h := size.y
     draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.22), "МИР СЛОВ",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 62, Color("#fff4b0"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 76, Color("#fff7bd"))
     draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.22 + 55), "Путешествие начинается со слова",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#ffffff"))
+        HORIZONTAL_ALIGNMENT_CENTER, w, 34, Color("#ffffff"))
     draw_menu_button("ИГРАТЬ", menu_button_rect(0), Color("#ff8b22"))
     draw_menu_button("НАГРАДА ЗА ДЕНЬ", menu_button_rect(1), Color("#00aeea"))
     draw_menu_button("НАСТРОЙКИ", menu_button_rect(2), Color("#a83de0"))
@@ -198,8 +198,8 @@ func draw_main_menu() -> void:
 func menu_button_rect(index: int) -> Rect2:
     var w: float = minf(size.x - 36.0, 390.0)
     var x: float = (size.x - w) / 2.0
-    var y := size.y * 0.43 + float(index) * 94.0
-    return Rect2(x, y, w, 76.0)
+    var y := size.y * 0.40 + float(index) * 132.0
+    return Rect2(x, y, w, 108.0)
 
 func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
     draw_rect(Rect2(rect.position + Vector2(0, 7), rect.size), Color("#17143f"))
@@ -209,7 +209,7 @@ func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
     draw_rect(rect, Color("#fff4b0"), false, 4.0)
     draw_rect(rect.grow(-5.0), Color("#ffffff", 0.20), false, 2.0)
     draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y * 0.66),
-        label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 32, Color("#ffffff"))
+        label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 44, Color("#ffffff"))
 
 func draw_settings() -> void:
     var w := size.x
@@ -233,7 +233,7 @@ func draw_setting_slider(index: int, value: float) -> void:
     var rect := setting_slider_rect(index)
     draw_rect(rect, Color("#242052"))
     draw_rect(Rect2(rect.position, Vector2(rect.size.x * value, rect.size.y)), Color("#ffbd32"))
-    draw_rect(rect, Color("#fff4b0"), false, 3.0)
+    draw_rect(rect, Color("#fff7c2"), false, 4.0)
     draw_circle(Vector2(rect.position.x + rect.size.x * value, rect.position.y + rect.size.y / 2.0), 22, Color("#ffffff"))
     draw_arc(Vector2(rect.position.x + rect.size.x * value, rect.position.y + rect.size.y / 2.0),
         22, 0, TAU, 40, Color("#ff8b22"), 4.0)
@@ -242,15 +242,15 @@ func draw_game() -> void:
     var w := size.x
     var h := size.y
     var font = ThemeDB.fallback_font
-    draw_string(font, Vector2(0, 66), "МИР СЛОВ",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 43, Color("#fff4b0"))
-    draw_string(font, Vector2(0, 108), "УРОВЕНЬ %d     МОНЕТЫ: %d" % [level, coins],
-        HORIZONTAL_ALIGNMENT_CENTER, w, 28, Color("#ffffff"))
-    draw_menu_button("МЕНЮ", Rect2(12, 14, 112, 58), Color("#00aeea"))
-    draw_string(font, Vector2(0, 160), "СОСТАВЬ СЛОВО",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 34, Color("#fff4b0"))
-    draw_string(font, Vector2(0, 204), current_word,
-        HORIZONTAL_ALIGNMENT_CENTER, w, 42, Color("#fff27a"))
+    draw_string(font, Vector2(0, 92), "МИР СЛОВ",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 58, Color("#fff4b0"))
+    draw_string(font, Vector2(0, 158), "УРОВЕНЬ %d     МОНЕТЫ: %d" % [level, coins],
+        HORIZONTAL_ALIGNMENT_CENTER, w, 38, Color("#ffffff"))
+    draw_menu_button("МЕНЮ", Rect2(12, 14, 150, 78), Color("#00aeea"))
+    draw_string(font, Vector2(0, 230), "СОСТАВЬ СЛОВО",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 48, Color("#fff4b0"))
+    draw_string(font, Vector2(0, 292), current_word,
+        HORIZONTAL_ALIGNMENT_CENTER, w, 58, Color("#fff27a"))
 
     var min_x := 99
     var max_x := 0
@@ -263,11 +263,11 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    board_cell_size = max(42.0, min(76.0, (w - 32.0) / float(cols), (h - 570.0) / float(rows)))
-    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 238.0)
+    board_cell_size = max(58.0, min(104.0, (w - 40.0) / float(cols), (h * 0.30) / float(rows)))
+    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 340.0)
 
-    draw_string(font, Vector2(0, 232), "КРОССВОРД",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 25, Color("#fff4b0"))
+    draw_string(font, Vector2(0, 310), "КРОССВОРД",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 36, Color("#fff4b0"))
     for cell_pos in board_cells.keys():
         var rect := Rect2(
             board_origin + Vector2(cell_pos.x - min_x, cell_pos.y - min_y) * board_cell_size,
@@ -279,11 +279,10 @@ func draw_game() -> void:
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
     else:
-        draw_hint_button(font, 0)
-        draw_hint_button(font, 1)
+        
 
-    wheel_center = Vector2(w / 2.0, h - 145.0)
-    wheel_radius = min(w * 0.255, 94.0)
+    wheel_center = Vector2(w / 2.0, h - 190.0)
+    wheel_radius = min(w * 0.31, 126.0)
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
@@ -299,13 +298,13 @@ func draw_game() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 45.0 * pulse
+        var radius := 61.0 * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 5.0)
         draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
-        draw_string(font, pos + Vector2(-24, 18), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 48, 48, Color("#ffffff"))
+        draw_string(font, pos + Vector2(-34, 24), letters[i],
+            HORIZONTAL_ALIGNMENT_CENTER, 68, 66, Color("#ffffff"))
 
     var required_found := 0
     for word in required_words:
@@ -318,19 +317,19 @@ func draw_game() -> void:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
 
 func continue_button_rect() -> Rect2:
-    return Rect2(18, size.y - 365.0, size.x - 36.0, 66.0)
+    return Rect2(18, size.y - 430.0, size.x - 36.0, 96.0)
 
 func draw_stone_cell(rect: Rect2, font, letter: String, revealed: bool) -> void:
     draw_rect(Rect2(rect.position + Vector2(3, 6), rect.size), Color("#17143f"))
-    draw_rect(rect, Color("#5835a2"))
-    draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), Color("#f0a83b"))
-    draw_rect(Rect2(rect.position + Vector2(8, 8), rect.size - Vector2(16, 16)), Color("#ffe39a"))
+    draw_rect(rect, Color("#4b2da2"))
+    draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), Color("#ffad24"))
+    draw_rect(Rect2(rect.position + Vector2(8, 8), rect.size - Vector2(16, 16)), Color("#fff0a8"))
     draw_line(rect.position + Vector2(7, 9), rect.position + Vector2(rect.size.x - 8, 9),
         Color("#ffffff", 0.8), 3.0)
     draw_rect(rect, Color("#fff4b0"), false, 3.0)
     if revealed:
         draw_string(font, rect.position + Vector2(0, rect.size.y * 0.72),
-            letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, min(42, int(rect.size.y * 0.68)), Color("#29205c"))
+            letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, min(64, int(rect.size.y * 0.76)), Color("#29205c"))
 
 func hint_button_rect(index: int) -> Rect2:
     var button_width := (size.x - 42.0) / 2.0
@@ -398,12 +397,6 @@ func handle_press(pos: Vector2) -> void:
     if level_completed and continue_button_rect().has_point(pos):
         go_to_next_level()
         return
-    if hint_button_rect(0).has_point(pos):
-        use_letter_hint()
-        return
-    if hint_button_rect(1).has_point(pos):
-        use_word_hint()
-        return
     if level_completed:
         return
 
@@ -412,7 +405,7 @@ func handle_press(pos: Vector2) -> void:
     pointer_position = pos
     dragging = false
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 68.0:
+        if pos.distance_to(letter_positions[i]) < 88.0:
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
