@@ -19,5 +19,44 @@ func _run_smoke_test() -> void:
 
     root.add_child(instance)
     await process_frame
-    print("Smoke test passed: main scene and script loaded.")
+
+    if instance.required_words.is_empty():
+        push_error("Smoke test: first level has no required words.")
+        quit(1)
+        return
+
+    if instance.dictionary_words.is_empty():
+        push_error("Smoke test: Russian word dictionary was not loaded.")
+        quit(1)
+        return
+
+    if not _check_current_level(instance):
+        quit(1)
+        return
+
+    instance.level = 2
+    instance.apply_level()
+    if not _check_current_level(instance):
+        quit(1)
+        return
+
+    print("Smoke test passed: scene, dictionary, word letters, and both crossword levels.")
     quit(0)
+
+
+func _check_current_level(instance: Node) -> bool:
+    var total_letters := 0
+    for word in instance.required_words:
+        total_letters += word.length()
+        if not instance.can_make_word(word):
+            push_error("Smoke test: wheel letters cannot form required word " + word)
+            return false
+        if not instance.valid_words.has(word):
+            push_error("Smoke test: required word is missing from valid words: " + word)
+            return false
+
+    if instance.board_cells.size() >= total_letters:
+        push_error("Smoke test: crossword words do not appear to intersect.")
+        return false
+
+    return true
