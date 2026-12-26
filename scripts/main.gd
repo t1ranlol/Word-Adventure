@@ -360,6 +360,8 @@ func draw_game() -> void:
     for word in required_words:
         if found_words.has(word):
             required_found += 1
+    draw_string(font, Vector2(18, h - 66.0), message,
+        HORIZONTAL_ALIGNMENT_CENTER, w - 36.0, 25, Color("#ffffff"))
     draw_string(font, Vector2(0, h - 30.0),
         "НАЙДЕНО: %d ИЗ %d" % [required_found, required_words.size()],
         HORIZONTAL_ALIGNMENT_CENTER, w, 23, Color("#fff4b0"))
