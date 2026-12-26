@@ -5,7 +5,8 @@ var coins: int = 200
 var level: int = 1
 
 var letters: Array[String] = ["С", "Л", "О", "В", "О"]
-var valid_words: Array[String] = ["СЛОВО", "ВОЛ", "ЛОВ", "СОЛО"]
+var dictionary_words: Array[String] = []
+var valid_words: Array[String] = []
 var found_words: Array[String] = []
 
 var selected_indices: Array[int] = []
@@ -21,8 +22,74 @@ var message: String = "Проведи пальцем по буквам"
 
 func _ready() -> void:
     anchors_preset = Control.PRESET_FULL_RECT
+    load_word_database()
     load_progress()
+    update_valid_words()
     queue_redraw()
+
+
+func load_word_database() -> void:
+    var path = "res://data/words.json"
+
+    if not FileAccess.file_exists(path):
+        message = "Файл словаря не найден!"
+        return
+
+    var file = FileAccess.open(path, FileAccess.READ)
+
+    if file == null:
+        message = "Не удалось открыть словарь!"
+        return
+
+    var parsed = JSON.parse_string(file.get_as_text())
+
+    if not parsed is Dictionary:
+        message = "Ошибка формата словаря!"
+        return
+
+    var raw_words = parsed.get("words", [])
+
+    if not raw_words is Array:
+        message = "В словаре нет списка слов!"
+        return
+
+    dictionary_words.clear()
+
+    for item in raw_words:
+        if item is String:
+            var word = item.strip_edges().to_upper()
+
+            if word.length() >= 3 and word.length() <= 8:
+                if not dictionary_words.has(word):
+                    dictionary_words.append(word)
+
+    message = "Словарь загружен: %d слов" % dictionary_words.size()
+
+
+func update_valid_words() -> void:
+    valid_words.clear()
+
+    for word in dictionary_words:
+        if can_make_word(word):
+            valid_words.append(word)
+
+
+func can_make_word(word: String) -> bool:
+    var available = {}
+
+    for letter in letters:
+        available[letter] = int(available.get(letter, 0)) + 1
+
+    for i in range(word.length()):
+        var letter = word.substr(i, 1)
+
+        if int(available.get(letter, 0)) <= 0:
+            return false
+
+        available[letter] = int(available[letter]) - 1
+
+    return true
+
 
 func _draw() -> void:
     var w = size.x
@@ -106,6 +173,7 @@ func _draw() -> void:
         "Найдено слов: %d" % found_words.size(),
         HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color("#d5d5c0"))
 
+
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
@@ -126,6 +194,7 @@ func _input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and dragging:
         update_selection(event.position)
 
+
 func start_selection(pos: Vector2) -> void:
     selected_indices.clear()
     current_word = ""
@@ -133,6 +202,7 @@ func start_selection(pos: Vector2) -> void:
     pointer_position = pos
     check_letter(pos)
     queue_redraw()
+
 
 func update_selection(pos: Vector2) -> void:
     if not dragging:
@@ -142,6 +212,7 @@ func update_selection(pos: Vector2) -> void:
     check_letter(pos)
     queue_redraw()
 
+
 func check_letter(pos: Vector2) -> void:
     for i in range(letter_positions.size()):
         if pos.distance_to(letter_positions[i]) < 42.0:
@@ -149,6 +220,7 @@ func check_letter(pos: Vector2) -> void:
                 selected_indices.append(i)
                 current_word += letters[i]
             return
+
 
 func finish_selection() -> void:
     if not dragging:
@@ -168,28 +240,41 @@ func finish_selection() -> void:
 
     current_word = ""
     selected_indices.clear()
+
     save_progress()
     queue_redraw()
 
+
 func save_progress() -> void:
     var data = {
+        "save_version": 2,
         "coins": coins,
         "level": level,
         "found_words": found_words
     }
 
     var file = FileAccess.open("user://progress.json", FileAccess.WRITE)
+
     if file:
         file.store_string(JSON.stringify(data))
+
 
 func load_progress() -> void:
     if not FileAccess.file_exists("user://progress.json"):
         return
 
     var file = FileAccess.open("user://progress.json", FileAccess.READ)
+
     if file:
         var data = JSON.parse_string(file.get_as_text())
+
         if data is Dictionary:
             coins = int(data.get("coins", 200))
             level = int(data.get("level", 1))
-            found_words.assign(data.get("found_words", []))
+
+            # Однократное обновление старого тестового сохранения.
+            if int(data.get("save_version", 0)) < 2:
+                found_words.clear()
+                save_progress()
+            else:
+                found_words.assign(data.get("found_words", []))
