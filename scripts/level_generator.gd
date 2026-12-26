@@ -137,9 +137,11 @@ func _can_place(word: String, start: Vector2i, step: Vector2i, board: Dictionary
                 return false
             intersections += 1
         else:
-            var before := cell_pos - step
-            var after := cell_pos + step
-            if board.has(before) or board.has(after):
+            # Check only the word's outer ends. Checking every empty cell here
+            # rejects the cells immediately beside a valid crossing.
+            if i == 0 and board.has(cell_pos - step):
+                return false
+            if i == word.length() - 1 and board.has(cell_pos + step):
                 return false
     return intersections > 0
 
