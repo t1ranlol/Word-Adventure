@@ -52,6 +52,10 @@ var last_reward_date: String = ""
 var animation_time: float = 0.0
 var reward_message: String = ""
 var level_transition_remaining: float = -1.0
+var button_press_remaining: float = -1.0
+var pending_button_action: String = ""
+var pressed_button_rect: Rect2 = Rect2()
+var button_visual_scale: float = 1.0
 
 
 func _ready() -> void:
@@ -67,6 +71,17 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     animation_time += delta
+    if button_press_remaining >= 0.0:
+        button_press_remaining -= delta
+        var press_progress := clampf(1.0 - maxf(button_press_remaining, 0.0) / 0.09, 0.0, 1.0)
+        button_visual_scale = 1.0 - 0.09 * sin(press_progress * PI)
+        if button_press_remaining <= 0.0:
+            button_press_remaining = -1.0
+            button_visual_scale = 1.0
+            var action := pending_button_action
+            pending_button_action = ""
+            perform_button_action(action)
+        queue_redraw()
     if screen == "game" and level_transition_remaining >= 0.0:
         level_transition_remaining -= delta
         if level_transition_remaining <= 0.0:
@@ -262,14 +277,19 @@ func menu_button_rect(index: int) -> Rect2:
     return Rect2(x, y, w, 172.0)
 
 func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
-    draw_rect(Rect2(rect.position + Vector2(0, 7), rect.size), Color("#17143f"))
-    draw_rect(rect, color)
-    draw_rect(Rect2(rect.position + Vector2(4, 4), Vector2(rect.size.x - 8, rect.size.y * 0.34)),
+    var center := rect.get_center()
+    var scale := button_visual_scale if pressed_button_rect == rect else 1.0
+    draw_set_transform(center, 0.0, Vector2(scale, scale))
+    var local_rect := Rect2(-rect.size / 2.0, rect.size)
+    draw_rect(Rect2(local_rect.position + Vector2(0, 7), local_rect.size), Color("#17143f"))
+    draw_rect(local_rect, color)
+    draw_rect(Rect2(local_rect.position + Vector2(4, 4), Vector2(local_rect.size.x - 8, local_rect.size.y * 0.34)),
         Color("#ffffff", 0.22))
-    draw_rect(rect, Color("#fff7bd"), false, 4.0)
-    draw_rect(rect.grow(-5.0), Color("#ffffff", 0.20), false, 2.0)
-    draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y * 0.67),
+    draw_rect(local_rect, Color("#fff7bd"), false, 4.0)
+    draw_rect(local_rect.grow(-5.0), Color("#ffffff", 0.20), false, 2.0)
+    draw_string(ThemeDB.fallback_font, Vector2(-rect.size.x / 2.0, rect.size.y * 0.17),
         label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 12.0, 56, Color("#ffffff"))
+    draw_set_transform(Vector2.ZERO)
 
 func draw_settings() -> void:
     var w := size.x
@@ -486,41 +506,30 @@ func _input(event: InputEvent) -> void:
 
 
 func handle_press(pos: Vector2) -> void:
-    if screen == "menu":
-        if menu_button_rect(0).has_point(pos):
-            screen = "game"
-            message = ""
-        elif menu_button_rect(1).has_point(pos):
-            check_daily_reward(true)
-        elif menu_button_rect(2).has_point(pos):
-            screen = "settings"
-        queue_redraw()
+    if button_press_remaining >= 0.0:
         return
-
+    if screen == "menu":
+        for i in range(3):
+            var rect := menu_button_rect(i)
+            if rect.has_point(pos):
+                queue_button_action(["play", "daily", "settings"][i], rect)
+                return
+        return
     if screen == "settings":
         if settings_back_button_rect().has_point(pos):
-            screen = "menu"
+            queue_button_action("back", settings_back_button_rect())
         else:
             adjust_setting(pos)
-        queue_redraw()
         return
-
     if game_menu_button_rect().has_point(pos):
-        screen = "menu"
-        queue_redraw()
+        queue_button_action("game_menu", game_menu_button_rect())
         return
     if pos.distance_to(shuffle_button_center()) <= 74.0:
-        letters.shuffle()
-        selected_indices.clear()
-        current_word = ""
-        dragging = false
-        update_valid_words()
-        message = "Буквы перемешаны"
-        queue_redraw()
+        var shuffle_rect := Rect2(shuffle_button_center() - Vector2(74, 74), Vector2(148, 148))
+        queue_button_action("shuffle", shuffle_rect)
         return
     if level_completed:
         return
-
     selected_indices.clear()
     current_word = ""
     pointer_position = pos
@@ -531,6 +540,36 @@ func handle_press(pos: Vector2) -> void:
             current_word = letters[i]
             dragging = true
             break
+    queue_redraw()
+
+
+func queue_button_action(action: String, rect: Rect2) -> void:
+    pending_button_action = action
+    pressed_button_rect = rect
+    button_press_remaining = 0.09
+    button_visual_scale = 1.0
+    queue_redraw()
+
+
+func perform_button_action(action: String) -> void:
+    match action:
+        "play":
+            screen = "game"
+            message = ""
+        "daily":
+            check_daily_reward(true)
+        "settings":
+            screen = "settings"
+        "back", "game_menu":
+            screen = "menu"
+        "shuffle":
+            letters.shuffle()
+            selected_indices.clear()
+            current_word = ""
+            dragging = false
+            update_valid_words()
+            message = "Буквы перемешаны"
+    pressed_button_rect = Rect2()
     queue_redraw()
 
 
