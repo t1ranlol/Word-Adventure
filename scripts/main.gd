@@ -1,6 +1,8 @@
 extends Control
 
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
+const TOTAL_LEVELS := 2000
+const LevelGeneratorScript = preload("res://scripts/level_generator.gd")
 const HINT_LETTER_COST := 25
 const HINT_WORD_COST := 60
 const LEVELS := [
@@ -24,6 +26,8 @@ const LEVELS := [
     }
 ]
 
+var generated_level: Dictionary = {}
+var level_generator = LevelGeneratorScript.new()
 var coins: int = 200
 var level: int = 1
 var screen: String = "menu"
@@ -86,7 +90,7 @@ func _process(delta: float) -> void:
         level_transition_remaining -= delta
         if level_transition_remaining <= 0.0:
             level_transition_remaining = -1.0
-            if level < LEVELS.size():
+            if level < TOTAL_LEVELS:
                 go_to_next_level()
             else:
                 message = "Все доступные уровни пройдены!"
@@ -96,10 +100,16 @@ func _process(delta: float) -> void:
 
 
 func current_level_data() -> Dictionary:
+    if not generated_level.is_empty():
+        return generated_level
     return LEVELS[clampi(level - 1, 0, LEVELS.size() - 1)]
 
 
 func apply_level() -> void:
+    generated_level = level_generator.generate(level, dictionary_words)
+    if generated_level.is_empty():
+        generated_level = LEVELS[clampi(level - 1, 0, LEVELS.size() - 1)]
+        message = "Не удалось создать новый уровень — загружен проверочный уровень"
     var config := current_level_data()
     required_words.clear()
     for word in config["words"]:
@@ -115,6 +125,8 @@ func build_crossword() -> void:
     board_cells.clear()
     var paths: Dictionary = current_level_data()["paths"]
     for word in required_words:
+        if not paths.has(word):
+            continue
         var path: Array = paths[word]
         add_word_to_board(word, path[0], path[1])
 
@@ -658,7 +670,7 @@ func check_level_complete() -> void:
 
 
 func go_to_next_level() -> void:
-    if level < LEVELS.size():
+    if level < TOTAL_LEVELS:
         level += 1
         found_words.clear()
         extra_words.clear()
@@ -760,7 +772,7 @@ func load_progress() -> void:
     if not data is Dictionary:
         return
     coins = int(data.get("coins", 200))
-    level = clampi(int(data.get("level", 1)), 1, LEVELS.size())
+    level = clampi(int(data.get("level", 1)), 1, TOTAL_LEVELS)
     last_reward_date = str(data.get("last_reward_date", ""))
     music_volume = clampf(float(data.get("music_volume", 0.7)), 0.0, 1.0)
     sound_volume = clampf(float(data.get("sound_volume", 0.8)), 0.0, 1.0)
