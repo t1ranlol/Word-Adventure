@@ -39,7 +39,9 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
         )
         var placed := _build_layout(anchor, candidates, target_words)
         if placed.size() >= 3:
-            var words: Array[String] = placed.keys()
+            var words: Array[String] = []
+            for placed_word in placed.keys():
+                words.append(str(placed_word))
             words.sort()
             var paths: Dictionary = {}
             for word in words:
