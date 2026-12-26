@@ -49,7 +49,7 @@ jobs:
         run: |
           unzip -q Word-Adventure-Android-Starter.zip -d game
           test -f game/project.godot
-
+          sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' game/project.godot
       - name: Configure Android
         run: |
           mkdir -p "$HOME/.config/godot"
