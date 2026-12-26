@@ -55,7 +55,7 @@ func _run_smoke_test() -> void:
         var generated_cells: Dictionary = {}
         var intersection_count := 0
         for generated_word in generated["words"]:
-            if not instance.can_make_word_from(generated_word, generated["letters"]):
+            if not _can_make_from(generated_word, generated["letters"]):
                 push_error("Smoke test: wheel cannot form " + generated_word + " at level " + str(checkpoint))
                 quit(1)
                 return
@@ -95,4 +95,16 @@ func _check_current_level(instance: Node) -> bool:
         push_error("Smoke test: crossword words do not appear to intersect.")
         return false
 
+    return true
+
+
+func _can_make_from(word: String, wheel: Array) -> bool:
+    var counts: Dictionary = {}
+    for letter in wheel:
+        counts[letter] = int(counts.get(letter, 0)) + 1
+    for i in range(word.length()):
+        var letter := word.substr(i, 1)
+        if int(counts.get(letter, 0)) <= 0:
+            return false
+        counts[letter] = int(counts[letter]) - 1
     return true
