@@ -15,11 +15,11 @@ const LEVELS := [
     },
     {
         "words": ["КОТ", "ОКО", "ОСА"],
-        "letters": ["К", "О", "Т", "С", "А"],
+        "letters": ["К", "О", "Т", "О", "С", "А"],
         "paths": {
-            "КОТ": [Vector2i(1, 1), Vector2i(0, 1)],
-            "ОКО": [Vector2i(1, 2), Vector2i(1, 0)],
-            "ОСА": [Vector2i(3, 2), Vector2i(0, 1)]
+            "КОТ": [Vector2i(1, 1), Vector2i(1, 0)],
+            "ОКО": [Vector2i(2, 1), Vector2i(0, 1)],
+            "ОСА": [Vector2i(2, 3), Vector2i(1, 0)]
         }
     }
 ]
@@ -196,8 +196,8 @@ func draw_main_menu() -> void:
 
 
 func menu_button_rect(index: int) -> Rect2:
-    var w := min(size.x - 56.0, 330.0)
-    var x := (size.x - w) / 2.0
+    var w: float = minf(size.x - 56.0, 330.0)
+    var x: float = (size.x - w) / 2.0
     var y := size.y * 0.43 + float(index) * 76.0
     return Rect2(x, y, w, 58.0)
 
