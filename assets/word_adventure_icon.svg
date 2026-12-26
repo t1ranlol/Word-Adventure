@@ -7,6 +7,7 @@
  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+<g transform="translate(56.32 56.32) scale(0.78)">
 <circle cx="92" cy="106" r="37" fill="#d9f7ff" opacity=".8"/>
 <circle cx="123" cy="119" r="28" fill="#d9f7ff" opacity=".8"/>
 <circle cx="405" cy="94" r="35" fill="#d9f7ff" opacity=".65"/>
@@ -44,4 +45,5 @@
 </g>
 <g fill="#ffe17a"><path d="m72 164 9 20 20 9-20 9-9 20-9-20-20-9 20-9Z"/><path d="m448 214 8 18 18 8-18 8-8 18-8-18-18-8 18-8Z"/></g>
 <path d="M0 475q80-38 145 37H0Zm512 0q-80-38-145 37h145Z" fill="#35b85d"/>
+</g>
 </svg>
