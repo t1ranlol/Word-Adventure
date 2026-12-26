@@ -265,7 +265,7 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    board_cell_size = max(34.0, min(58.0, (w - 48.0) / float(cols), (h - 535.0) / float(rows)))
+    board_cell_size = max(30.0, min(58.0, (w - 48.0) / float(cols), (h - 580.0) / float(rows)))
     board_origin = Vector2((w - board_cell_size * cols) / 2.0, 270.0)
 
     draw_string(font, Vector2(0, 258), "КРОССВОРД",
