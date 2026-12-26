@@ -322,7 +322,7 @@ func draw_game() -> void:
             Vector2(board_cell_size - 4.0, board_cell_size - 4.0)
         )
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
-            bool(revealed_cells.get(cell_pos, false)))
+            bool(revealed_cells.get(cell_pos, false)), is_found_cell(cell_pos))
 
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
@@ -393,17 +393,39 @@ func draw_game_hud(font, w: float) -> void:
 func continue_button_rect() -> Rect2:
     return Rect2(18.0, size.y - 190.0, size.x - 36.0, 150.0)
 
-func draw_stone_cell(rect: Rect2, font, letter: String, revealed: bool) -> void:
-    draw_rect(Rect2(rect.position + Vector2(3, 6), rect.size), Color("#17143f"))
-    draw_rect(rect, Color("#4b2da2"))
-    draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), Color("#ffad24"))
-    draw_rect(Rect2(rect.position + Vector2(8, 8), rect.size - Vector2(16, 16)), Color("#fff0a8"))
-    draw_line(rect.position + Vector2(7, 9), rect.position + Vector2(rect.size.x - 8, 9),
-        Color("#ffffff", 0.8), 3.0)
-    draw_rect(rect, Color("#fff4b0"), false, 3.0)
+func is_found_cell(cell_pos: Vector2i) -> bool:
+    var paths: Dictionary = current_level_data()["paths"]
+    for word in found_words:
+        if not paths.has(word):
+            continue
+        var path: Array = paths[word]
+        for i in range(word.length()):
+            if path[0] + path[1] * i == cell_pos:
+                return true
+    return false
+
+
+func draw_stone_cell(rect: Rect2, font, letter: String, revealed: bool, completed: bool) -> void:
+    if completed:
+        draw_rect(Rect2(rect.position + Vector2(3, 6), rect.size), Color("#17102f"))
+        draw_rect(rect, Color("#24134f"))
+        draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), Color("#493080"))
+        draw_rect(Rect2(rect.position + Vector2(8, 8), rect.size - Vector2(16, 16)), Color("#392365"))
+        draw_line(rect.position + Vector2(7, 9), rect.position + Vector2(rect.size.x - 8, 9),
+            Color("#c8b7ef", 0.48), 3.0)
+        draw_rect(rect, Color("#a994d8"), false, 3.0)
+    else:
+        draw_rect(Rect2(rect.position + Vector2(3, 6), rect.size), Color("#17143f"))
+        draw_rect(rect, Color("#4b2da2"))
+        draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), Color("#ffad24"))
+        draw_rect(Rect2(rect.position + Vector2(8, 8), rect.size - Vector2(16, 16)), Color("#fff0a8"))
+        draw_line(rect.position + Vector2(7, 9), rect.position + Vector2(rect.size.x - 8, 9),
+            Color("#ffffff", 0.8), 3.0)
+        draw_rect(rect, Color("#fff4b0"), false, 3.0)
     if revealed:
+        var text_color := Color("#f4edff") if completed else Color("#29205c")
         draw_string(font, rect.position + Vector2(0, rect.size.y * 0.72),
-            letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, min(64, int(rect.size.y * 0.76)), Color("#29205c"))
+            letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, min(64, int(rect.size.y * 0.76)), text_color)
 
 func hint_button_rect(index: int) -> Rect2:
     var button_width := (size.x - 42.0) / 2.0
