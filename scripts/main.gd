@@ -158,25 +158,78 @@ func _draw() -> void:
 
 
 func draw_world_background() -> void:
+    if screen == "game":
+        draw_forest_background()
+    else:
+        draw_menu_background()
+
+
+func draw_menu_background() -> void:
     var w := size.x
     var h := size.y
-    draw_rect(Rect2(Vector2.ZERO, size), Color("#087fba"))
+    draw_rect(Rect2(Vector2.ZERO, size), Color("#ffad69"))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.48), Vector2(0, h * 0.72)
-    ]), Color("#13a9d6"))
+        Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.48), Vector2(0, h * 0.55)
+    ]), Color("#ffcf76"))
+    draw_circle(Vector2(w * 0.78, h * 0.18), min(w, h) * 0.105, Color("#fff0a5"))
     draw_colored_polygon(PackedVector2Array([
-        Vector2(0, h * 0.58), Vector2(w, h * 0.34), Vector2(w, h), Vector2(0, h)
-    ]), Color("#4930a8"))
-    draw_circle(Vector2(w * 0.82, h * 0.15), min(w, h) * 0.22, Color("#ffd45e", 0.12))
-    draw_circle(Vector2(w * 0.82, h * 0.15), min(w, h) * 0.14, Color("#fff1a8", 0.16))
+        Vector2(0, h * 0.48), Vector2(w * 0.25, h * 0.30), Vector2(w * 0.52, h * 0.50),
+        Vector2(w * 0.78, h * 0.32), Vector2(w, h * 0.48), Vector2(w, h), Vector2(0, h)
+    ]), Color("#527f9a"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(0, h * 0.64), Vector2(w * 0.30, h * 0.50), Vector2(w * 0.62, h * 0.66),
+        Vector2(w, h * 0.52), Vector2(w, h), Vector2(0, h)
+    ]), Color("#237d83"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(0, h * 0.77), Vector2(w * 0.35, h * 0.70), Vector2(w, h * 0.75),
+        Vector2(w, h), Vector2(0, h)
+    ]), Color("#2477a0"))
+    draw_rect(Rect2(w * 0.56, h * 0.28, w * 0.20, h * 0.20), Color("#f3dfc0"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(w * 0.53, h * 0.30), Vector2(w * 0.66, h * 0.19), Vector2(w * 0.79, h * 0.30)
+    ]), Color("#694b83"))
+    draw_rect(Rect2(w * 0.63, h * 0.36, w * 0.045, h * 0.12), Color("#8b5a42"))
+    for i in range(18):
+        var x := float(i) * w / 17.0
+        draw_circle(Vector2(x, h * (0.62 + float(i % 3) * 0.035)), 13.0 + float(i % 4) * 4.0, Color("#39834f"))
+        draw_circle(Vector2(x + 7.0, h * (0.64 + float(i % 3) * 0.035)), 9.0, Color("#62a94d"))
+
+
+func draw_forest_background() -> void:
+    var w := size.x
+    var h := size.y
+    draw_rect(Rect2(Vector2.ZERO, size), Color("#53c9ed"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.55), Vector2(0, h * 0.55)
+    ]), Color("#91e6f4"))
+    draw_circle(Vector2(w * 0.76, h * 0.14), min(w, h) * 0.10, Color("#fff5a2"))
+    for i in range(13):
+        var x := float(i) * w / 12.0
+        var tree_y := h * (0.31 + float(i % 3) * 0.045)
+        draw_colored_polygon(PackedVector2Array([
+            Vector2(x - 48, tree_y + 190), Vector2(x, tree_y - 95), Vector2(x + 48, tree_y + 190)
+        ]), Color("#176b42") if i % 2 == 0 else Color("#23864b"))
+        draw_rect(Rect2(x - 8, tree_y + 135, 16, 95), Color("#76503a"))
+        draw_circle(Vector2(x - 22, tree_y + 24), 42, Color("#279b51"))
+        draw_circle(Vector2(x + 22, tree_y + 42), 48, Color("#37ae57"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(0, h * 0.62), Vector2(w * 0.25, h * 0.54), Vector2(w * 0.52, h * 0.63),
+        Vector2(w, h * 0.53), Vector2(w, h), Vector2(0, h)
+    ]), Color("#32954e"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(w * 0.34, h), Vector2(w * 0.42, h * 0.69), Vector2(w * 0.58, h * 0.69),
+        Vector2(w * 0.72, h), 
+    ]), Color("#24b9dc"))
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(w * 0.20, h * 0.73), Vector2(w * 0.80, h * 0.73),
+        Vector2(w * 0.72, h * 0.78), Vector2(w * 0.28, h * 0.78)
+    ]), Color("#8a5a32"))
+    draw_line(Vector2(w * 0.20, h * 0.73), Vector2(w * 0.80, h * 0.73), Color("#f6c66d"), 9.0)
     for i in range(22):
-        var px := fposmod(float(i * 83) + animation_time * (5.0 + float(i % 3)), max(w, 1.0))
-        var py := float((i * 59) % max(int(h), 1))
-        var sparkle := 2.0 + float(i % 3)
-        draw_circle(Vector2(px, py), sparkle, Color("#fff3b0", 0.7))
-        if i % 4 == 0:
-            draw_line(Vector2(px - 5, py), Vector2(px + 5, py), Color("#fff8d8", 0.65), 1.5)
-            draw_line(Vector2(px, py - 5), Vector2(px, py + 5), Color("#fff8d8", 0.65), 1.5)
+        var x := float((i * 47) % max(int(w), 1))
+        var y := h * (0.70 + float((i * 13) % 25) / 100.0)
+        draw_circle(Vector2(x, y), 5.0, Color("#ffe56c"))
+        draw_circle(Vector2(x + 5.0, y + 3.0), 3.0, Color("#ff7fa5"))
 
 func draw_main_menu() -> void:
     var w := size.x
