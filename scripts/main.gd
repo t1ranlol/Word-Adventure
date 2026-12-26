@@ -345,13 +345,13 @@ func draw_game() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 85.0 * pulse
+        var radius := 125.0 * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
-        draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 5.0)
+        draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 6.0)
         draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
-        draw_string(font, pos + Vector2(-55, 32), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 110, 88, Color("#ffffff"))
+        draw_string(font, pos + Vector2(-80, 47), letters[i],
+            HORIZONTAL_ALIGNMENT_CENTER, 160, 130, Color("#ffffff"))
 
     var required_found := 0
     for word in required_words:
@@ -465,7 +465,7 @@ func handle_press(pos: Vector2) -> void:
     pointer_position = pos
     dragging = false
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 108.0:
+        if pos.distance_to(letter_positions[i]) < 145.0:
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
