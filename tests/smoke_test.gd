@@ -40,7 +40,43 @@ func _run_smoke_test() -> void:
         quit(1)
         return
 
-    print("Smoke test passed: scene, dictionary, word letters, and both crossword levels.")
+    var generator = load("res://scripts/level_generator.gd").new()
+    var checkpoints := [1, 25, 100, 199, 200, 201, 400, 800, 1200, 1600, 1800, 2000]
+    for checkpoint in checkpoints:
+        var generated: Dictionary = generator.generate(checkpoint, instance.dictionary_words)
+        if generated.is_empty():
+            push_error("Smoke test: generator failed at level " + str(checkpoint))
+            quit(1)
+            return
+        if generated["words"].size() < 3 or generated["words"].size() > 7:
+            push_error("Smoke test: invalid word count at level " + str(checkpoint))
+            quit(1)
+            return
+        var generated_cells: Dictionary = {}
+        var intersection_count := 0
+        for generated_word in generated["words"]:
+            if not instance.can_make_word_from(generated_word, generated["letters"]):
+                push_error("Smoke test: wheel cannot form " + generated_word + " at level " + str(checkpoint))
+                quit(1)
+                return
+            var generated_path: Array = generated["paths"][generated_word]
+            for letter_index in range(generated_word.length()):
+                var cell: Vector2i = generated_path[0] + generated_path[1] * letter_index
+                var character := generated_word.substr(letter_index, 1)
+                if generated_cells.has(cell):
+                    if str(generated_cells[cell]) != character:
+                        push_error("Smoke test: conflicting crossing at level " + str(checkpoint))
+                        quit(1)
+                        return
+                    intersection_count += 1
+                else:
+                    generated_cells[cell] = character
+        if intersection_count < 2:
+            push_error("Smoke test: generated crossword has too few intersections at level " + str(checkpoint))
+            quit(1)
+            return
+
+    print("Smoke test passed: scene, dictionary, generated crosswords at 12 progression checkpoints.")
     quit(0)
 
 
