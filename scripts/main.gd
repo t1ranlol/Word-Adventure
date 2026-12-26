@@ -358,6 +358,31 @@ func draw_game() -> void:
             HORIZONTAL_ALIGNMENT_CENTER, 160, 130, Color("#171717"))
 
     draw_shuffle_button()
+    if level_completed:
+        draw_level_complete_popup(font, w, min_y, max_y)
+
+
+func draw_level_complete_popup(font, w: float, min_y: int, max_y: int) -> void:
+    var board_bottom := board_origin.y + float(max_y - min_y + 1) * board_cell_size
+    var wheel_top := wheel_center.y - wheel_radius
+    var center := Vector2(w / 2.0, (board_bottom + wheel_top) / 2.0)
+    var elapsed := clampf(4.0 - maxf(level_transition_remaining, 0.0), 0.0, 1.0)
+    var progress := clampf(elapsed / 0.65, 0.0, 1.0)
+    var eased := 1.0 - pow(1.0 - progress, 3.0)
+    var popup_scale := 0.12 + 0.88 * eased
+    var popup_alpha := clampf(progress * 2.5, 0.0, 1.0)
+    var panel_size := Vector2(minf(w - 48.0, 620.0), 112.0) * popup_scale
+    draw_set_transform(center, 0.0, Vector2(popup_scale, popup_scale))
+    draw_rect(Rect2(Vector2(-panel_size.x / 2.0 + 5.0, -panel_size.y / 2.0 + 8.0),
+        panel_size), Color(0.08, 0.07, 0.22, 0.25 * popup_alpha))
+    draw_rect(Rect2(Vector2(-panel_size.x / 2.0, -panel_size.y / 2.0),
+        panel_size), Color(1.0, 0.72, 0.20, 0.96 * popup_alpha))
+    draw_rect(Rect2(Vector2(-panel_size.x / 2.0, -panel_size.y / 2.0),
+        panel_size), Color(1.0, 0.95, 0.70, popup_alpha), false, 5.0)
+    draw_string(font, Vector2(-panel_size.x / 2.0, 16.0),
+        "УРОВЕНЬ ПРОЙДЕН!", HORIZONTAL_ALIGNMENT_CENTER,
+        panel_size.x, 48, Color(0.18, 0.10, 0.30, popup_alpha))
+    draw_set_transform(Vector2.ZERO)
 
 
 func shuffle_button_center() -> Vector2:
