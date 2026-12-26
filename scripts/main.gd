@@ -298,7 +298,7 @@ func draw_game() -> void:
     var w := size.x
     var h := size.y
     var font = ThemeDB.fallback_font
-    draw_string(font,  draw_game_hud(font, w)
+    draw_game_hud(font, w)
     draw_menu_button("МЕНЮ", game_menu_button_rect(), Color("#00aeea"))
     draw_string(font, Vector2(0, 390), "СОСТАВЬ СЛОВО",
         HORIZONTAL_ALIGNMENT_CENTER, w, 64, Color("#fff4b0"))
@@ -316,7 +316,7 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    board_cell_size = max(58.0, min(112.0, (w - 48.0) / float(cols), (h * 0.25) / float(rows)))
+    board_cell_size = max(58.0, min(90.0, (w - 48.0) / float(cols), (h * 0.22) / float(rows)))
     board_origin = Vector2((w - board_cell_size * cols) / 2.0, 550.0)
 
     draw_string(font, Vector2(0, 522), "КРОССВОРД",
@@ -331,8 +331,8 @@ func draw_game() -> void:
 
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
-    wheel_center = Vector2(w / 2.0, h * 0.835)
-    wheel_radius = min(w * 0.39, 190.0)
+    wheel_center = Vector2(w / 2.0, h * 0.867)
+    wheel_radius = min(w * 0.36, 180.0)
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
@@ -348,7 +348,7 @@ func draw_game() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 88.0 * pulse
+        var radius := 80.0 * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 5.0)
