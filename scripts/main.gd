@@ -349,7 +349,7 @@ func draw_game() -> void:
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 6.0)
         draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
         draw_string(font, pos + Vector2(-80, 47), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 160, 130, Color("#ffffff"))
+            HORIZONTAL_ALIGNMENT_CENTER, 160, 130, Color("#171717"))
 
     draw_shuffle_button()
 
@@ -417,7 +417,7 @@ func draw_stone_cell(rect: Rect2, font, letter: String, revealed: bool, complete
         draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), Color("#ffffff"))
         draw_rect(rect, Color("#000000"), false, 4.0)
     if revealed:
-        var text_color := Color("#f4edff") if completed else Color("#171717")
+        var text_color := Color("#ffffff")
         draw_string(font, rect.position + Vector2(0, rect.size.y * 0.72),
             letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, min(64, int(rect.size.y * 0.76)), text_color)
 
