@@ -1,273 +1,195 @@
 
 extends Control
 
-const LETTERS = ["С", "Л", "О", "В", "Н", "Ь"]
-const WORDS = ["СЛОВО", "ЛОСЬ", "СОН"]
-const SAVE_PATH = "user://progress.json"
+var coins: int = 200
+var level: int = 1
 
-var coins := 200
+var letters: Array[String] = ["С", "Л", "О", "В", "О"]
+var valid_words: Array[String] = ["СЛОВО", "ВОЛ", "ЛОВ", "СОЛО"]
 var found_words: Array[String] = []
-var selected: Array[int] = []
-var current_word := ""
-var dragging := false
-var revealed: Dictionary = {}
 
-var font: Font
-var wheel_center := Vector2.ZERO
-var wheel_radius := 100.0
+var selected_indices: Array[int] = []
+var current_word: String = ""
+var dragging: bool = false
+var pointer_position: Vector2 = Vector2.ZERO
+
+var wheel_center: Vector2
+var wheel_radius: float = 125.0
 var letter_positions: Array[Vector2] = []
 
-func _ready():
-    font = ThemeDB.fallback_font
+var message: String = "Проведи пальцем по буквам"
+
+func _ready() -> void:
+    anchors_preset = Control.PRESET_FULL_RECT
     load_progress()
-    set_process_input(true)
     queue_redraw()
 
-func _notification(what):
-    if what == NOTIFICATION_RESIZED:
-        queue_redraw()
-
-func _draw():
+func _draw() -> void:
     var w = size.x
     var h = size.y
 
-    draw_rect(Rect2(Vector2.ZERO, size), Color("#102b2b"))
+    draw_rect(Rect2(Vector2.ZERO, size), Color("#102820"))
 
-    draw_string(font, Vector2(20, 45), "МИР СЛОВ", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
-    draw_string(font, Vector2(20, 82), "Уровень 1", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#c5e8d0"))
-    draw_string(font, Vector2(w - 145, 45), "Монеты: " + str(coins), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#ffd66b"))
+    var font = ThemeDB.fallback_font
 
-    draw_string(font, Vector2(20, 125), "Составь слова из букв", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
-    draw_string(font, Vector2(20, 165), current_word, HORIZONTAL_ALIGNMENT_LEFT, -1, 29, Color("#ffe28a"))
+    draw_string(font, Vector2(0, 65), "МИР СЛОВ",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 30, Color("#f4e8bd"))
 
-    draw_crossword()
+    draw_string(font, Vector2(0, 105),
+        "Уровень %d     Монеты: %d" % [level, coins],
+        HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color.WHITE)
 
-    wheel_center = Vector2(w / 2.0, h * 0.77)
-    wheel_radius = min(w * 0.31, 135.0)
-    draw_wheel()
+    draw_string(font, Vector2(0, 155), "СОСТАВЬ СЛОВО",
+        HORIZONTAL_ALIGNMENT_CENTER, w, 25, Color.WHITE)
 
-    draw_button(Rect2(15, h - 65, 105, 45), "Буква")
-    draw_button(Rect2(130, h - 65, 105, 45), "Слово")
-    draw_button(Rect2(w - 120, h - 65, 105, 45), "Мешать")
+    draw_string(font, Vector2(0, 205), current_word,
+        HORIZONTAL_ALIGNMENT_CENTER, w, 32, Color("#f4e8bd"))
 
-    draw_string(font, Vector2(20, h - 85), "Подсказки стоят 15 и 50 монет", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c5e8d0"))
+    var grid_y = 250.0
+    var cell_size = 48.0
+    var grid_x = (w - cell_size * 5) / 2.0
 
-func draw_button(rect: Rect2, label: String):
-    draw_rect(rect, Color("#315e52"), true, 12)
-    draw_rect(rect, Color("#78b99a"), false, 12, 2)
-    draw_string(font, rect.position + Vector2(12, 29), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+    draw_string(font, Vector2(0, grid_y - 20),
+        "Кроссворд", HORIZONTAL_ALIGNMENT_CENTER, w, 19, Color.WHITE)
 
-func draw_crossword():
-    var cell := min(size.x / 7.0, 48.0)
-    var start := Vector2((size.x - cell * 5) / 2.0, 205)
+    for i in range(5):
+        var rect = Rect2(
+            Vector2(grid_x + i * cell_size, grid_y),
+            Vector2(cell_size - 3, cell_size - 3)
+        )
+        draw_rect(rect, Color("#78664c"))
+        draw_rect(rect, Color("#c6ae7c"), false, 2.0)
 
-    for r in range(7):
-        for c in range(5):
-            var active := false
-            var letter := ""
+    draw_string(font, Vector2(0, grid_y + 100),
+        "Буквы", HORIZONTAL_ALIGNMENT_CENTER, w, 20, Color.WHITE)
 
-            if r == 3:
-                active = true
-                letter = "СЛОВО"[c]
-
-            if c == 1 and r >= 3 and r <= 6:
-                active = true
-                letter = "ЛОСЬ"[r - 3]
-
-            if c == 0 and r >= 3 and r <= 5:
-                active = true
-                letter = "СОН"[r - 3]
-
-            if not active:
-                continue
-
-            var rect := Rect2(start.x + c * cell, start.y + r * cell, cell - 3, cell - 3)
-            draw_rect(rect, Color("#927a58"))
-            draw_rect(rect, Color("#d0b58a"), false, 2)
-
-            var word_key := ""
-            if r == 3:
-                word_key = "СЛОВО"
-            elif c == 1:
-                word_key = "ЛОСЬ"
-            elif c == 0:
-                word_key = "СОН"
-
-            var show_letter := false
-            if word_key in found_words:
-                show_letter = true
-            if revealed.has(word_key + "_" + str(r) + "_" + str(c)):
-                show_letter = true
-
-            if show_letter:
-                draw_string(font, rect.position + Vector2(cell * 0.25, cell * 0.72), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color.WHITE)
-
-func draw_wheel():
+    wheel_center = Vector2(w / 2.0, h - 235.0)
+    wheel_radius = min(w * 0.34, 125.0)
     letter_positions.clear()
 
-    draw_circle(wheel_center, wheel_radius + 12, Color("#315e52"))
-    draw_circle(wheel_center, wheel_radius + 5, Color("#91b99c"))
-
-    for i in range(LETTERS.size()):
-        var angle = -PI / 2.0 + TAU * float(i) / LETTERS.size()
+    for i in range(letters.size()):
+        var angle = -PI / 2.0 + TAU * float(i) / letters.size()
         var pos = wheel_center + Vector2(cos(angle), sin(angle)) * wheel_radius
         letter_positions.append(pos)
 
-    if selected.size() > 0:
-        var previous = wheel_center
-        for index in selected:
-            draw_line(previous, letter_positions[index], Color("#ffe28a"), 6)
-            previous = letter_positions[index]
+    if selected_indices.size() > 0:
+        for i in range(selected_indices.size() - 1):
+            draw_line(
+                letter_positions[selected_indices[i]],
+                letter_positions[selected_indices[i + 1]],
+                Color("#f4d58b"), 7.0, true
+            )
 
-    for i in range(LETTERS.size()):
+        if dragging:
+            draw_line(
+                letter_positions[selected_indices[-1]],
+                pointer_position,
+                Color("#f4d58b"), 7.0, true
+            )
+
+    for i in range(letters.size()):
         var pos = letter_positions[i]
-        var color = Color("#e5d0a6")
-        if i in selected:
-            color = Color("#f6c95d")
-        draw_circle(pos, 27, color)
-        draw_circle(pos, 23, Color("#806746"))
-        draw_string(font, pos + Vector2(-10, 9), LETTERS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color.WHITE)
+        var chosen = selected_indices.has(i)
+        var color = Color("#d9bd82") if chosen else Color("#385b4b")
 
-func _input(event):
-    var pos := Vector2.ZERO
-    var pressed := false
-    var released := false
-    var moved := false
+        draw_circle(pos, 32.0, color)
+        draw_arc(pos, 32.0, 0, TAU, 48, Color("#f4e8bd"), 3.0)
 
+        draw_string(font, pos + Vector2(-12, 10),
+            letters[i], HORIZONTAL_ALIGNMENT_CENTER, 24, 25,
+            Color.WHITE)
+
+    draw_string(font, Vector2(0, h - 75),
+        message, HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color.WHITE)
+
+    draw_string(font, Vector2(0, h - 35),
+        "Найдено слов: %d" % found_words.size(),
+        HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color("#d5d5c0"))
+
+func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
-        pos = event.position
-        pressed = event.pressed
-        released = not event.pressed
+        if event.pressed:
+            start_selection(event.position)
+        else:
+            finish_selection()
+
     elif event is InputEventScreenDrag:
-        pos = event.position
-        moved = true
-    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-        pos = event.position
-        pressed = event.pressed
-        released = not event.pressed
-    elif event is InputEventMouseMotion:
-        pos = event.position
-        moved = true
-    else:
-        return
+        update_selection(event.position)
 
-    if pressed:
-        if pos.y > size.y - 75:
-            handle_button(pos)
-            return
-        dragging = true
-        selected.clear()
-        current_word = ""
-        select_letter_at(pos)
+    elif event is InputEventMouseButton:
+        if event.button_index == MOUSE_BUTTON_LEFT:
+            if event.pressed:
+                start_selection(event.position)
+            else:
+                finish_selection()
 
-    if dragging and moved:
-        select_letter_at(pos)
+    elif event is InputEventMouseMotion and dragging:
+        update_selection(event.position)
 
-    if dragging and released:
-        dragging = false
-        check_word()
-
+func start_selection(pos: Vector2) -> void:
+    selected_indices.clear()
+    current_word = ""
+    dragging = true
+    pointer_position = pos
+    check_letter(pos)
     queue_redraw()
 
-func select_letter_at(pos: Vector2):
+func update_selection(pos: Vector2) -> void:
+    if not dragging:
+        return
+
+    pointer_position = pos
+    check_letter(pos)
+    queue_redraw()
+
+func check_letter(pos: Vector2) -> void:
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 34:
-            if not i in selected:
-                selected.append(i)
-                current_word += LETTERS[i]
-                queue_redraw()
+        if pos.distance_to(letter_positions[i]) < 42.0:
+            if not selected_indices.has(i):
+                selected_indices.append(i)
+                current_word += letters[i]
             return
 
-func check_word():
-    if current_word in WORDS:
-        if not current_word in found_words:
+func finish_selection() -> void:
+    if not dragging:
+        return
+
+    dragging = false
+
+    if current_word in valid_words:
+        if not found_words.has(current_word):
             found_words.append(current_word)
             coins += 10
-            save_progress()
-    elif current_word.length() >= 3:
-        coins += 0
+            message = "Отлично! +10 монет"
+        else:
+            message = "Это слово уже найдено"
+    else:
+        message = "Попробуй другое слово"
 
-    selected.clear()
     current_word = ""
+    selected_indices.clear()
     save_progress()
     queue_redraw()
 
-func handle_button(pos: Vector2):
-    var h = size.y
-
-    if pos.x < 120:
-        hint_letter()
-    elif pos.x < 245:
-        hint_word()
-    else:
-        LETTERS.shuffle()
-
-    queue_redraw()
-
-func hint_letter():
-    if coins < 15:
-        return
-
-    for word in WORDS:
-        if word in found_words:
-            continue
-
-        coins -= 15
-        for r in range(7):
-            for c in range(5):
-                var letter := ""
-                if word == "СЛОВО" and r == 3:
-                    letter = "СЛОВО"[c]
-                elif word == "ЛОСЬ" and c == 1 and r >= 3 and r <= 6:
-                    letter = "ЛОСЬ"[r - 3]
-                elif word == "СОН" and c == 0 and r >= 3 and r <= 5:
-                    letter = "СОН"[r - 3]
-
-                if letter != "":
-                    var key = word + "_" + str(r) + "_" + str(c)
-                    if not revealed.has(key):
-                        revealed[key] = true
-                        save_progress()
-                        return
-
-func hint_word():
-    if coins < 50:
-        return
-
-    for word in WORDS:
-        if not word in found_words:
-            coins -= 50
-            found_words.append(word)
-            save_progress()
-            return
-
-func save_progress():
+func save_progress() -> void:
     var data = {
         "coins": coins,
-        "found_words": found_words,
-        "revealed": revealed
+        "level": level,
+        "found_words": found_words
     }
 
-    var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+    var file = FileAccess.open("user://progress.json", FileAccess.WRITE)
     if file:
         file.store_string(JSON.stringify(data))
-        file.close()
 
-func load_progress():
-    if not FileAccess.file_exists(SAVE_PATH):
+func load_progress() -> void:
+    if not FileAccess.file_exists("user://progress.json"):
         return
 
-    var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
-    if not file:
-        return
-
-    var data = JSON.parse_string(file.get_as_text())
-    file.close()
-
-    if typeof(data) == TYPE_DICTIONARY:
-        coins = int(data.get("coins", 200))
-        found_words.clear()
-        for word in data.get("found_words", []):
-            found_words.append(str(word))
-        revealed = data.get("revealed", {})
-
+    var file = FileAccess.open("user://progress.json", FileAccess.READ)
+    if file:
+        var data = JSON.parse_string(file.get_as_text())
+        if data is Dictionary:
+            coins = int(data.get("coins", 200))
+            level = int(data.get("level", 1))
+            found_words.assign(data.get("found_words", []))
