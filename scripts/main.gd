@@ -329,7 +329,7 @@ func draw_game() -> void:
     if level_completed:
         draw_menu_button("СЛЕДУЮЩИЙ УРОВЕНЬ", continue_button_rect(), Color("#ff8b22"))
     wheel_center = Vector2(w / 2.0, h - 180.0)
-    wheel_radius = 130.0
+    wheel_radius = 180.0
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
