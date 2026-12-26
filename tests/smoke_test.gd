@@ -62,7 +62,7 @@ func _run_smoke_test() -> void:
             var generated_path: Array = generated["paths"][generated_word]
             for letter_index in range(generated_word.length()):
                 var cell: Vector2i = generated_path[0] + generated_path[1] * letter_index
-                var character := generated_word.substr(letter_index, 1)
+                var character: String = str(generated_word).substr(letter_index, 1)
                 if generated_cells.has(cell):
                     if str(generated_cells[cell]) != character:
                         push_error("Smoke test: conflicting crossing at level " + str(checkpoint))
