@@ -314,8 +314,6 @@ func draw_game() -> void:
     board_cell_size = 134.0
     board_origin = Vector2((w - board_cell_size * cols) / 2.0, 470.0)
 
-    draw_string(font, Vector2(0, 450), "КРОССВОРД",
-        HORIZONTAL_ALIGNMENT_CENTER, w, 42, Color("#fff4b0"))
     for cell_pos in board_cells.keys():
         var rect := Rect2(
             board_origin + Vector2(cell_pos.x - min_x, cell_pos.y - min_y) * board_cell_size,
