@@ -56,6 +56,7 @@ var reward_message: String = ""
 func _ready() -> void:
     anchors_preset = Control.PRESET_FULL_RECT
     load_word_database()
+    apply_level()
     load_progress()
     apply_level()
     check_daily_reward()
@@ -365,7 +366,7 @@ func _input(event: InputEvent) -> void:
         else:
             finish_selection()
     elif event is InputEventMouseMotion:
-        if screen == "settings" and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+        if screen == "settings" and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
             adjust_setting(event.position)
         elif dragging:
             update_selection(event.position)
