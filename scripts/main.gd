@@ -371,7 +371,7 @@ func draw_level_complete_popup(font, w: float, min_y: int, max_y: int) -> void:
     var eased := 1.0 - pow(1.0 - progress, 3.0)
     var popup_scale := 0.12 + 0.88 * eased
     var popup_alpha := clampf(progress * 2.5, 0.0, 1.0)
-    var panel_size := Vector2(minf(w - 48.0, 620.0), 112.0) * popup_scale
+    var panel_size := Vector2(minf(w - 48.0, 620.0), 112.0)
     draw_set_transform(center, 0.0, Vector2(popup_scale, popup_scale))
     draw_rect(Rect2(Vector2(-panel_size.x / 2.0 + 5.0, -panel_size.y / 2.0 + 8.0),
         panel_size), Color(0.08, 0.07, 0.22, 0.25 * popup_alpha))
