@@ -46,7 +46,7 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
             var paths: Dictionary = {}
             for word in words:
                 paths[word] = placed[word]
-            if _validate_layout(words, paths):
+            if _validate_layout(words, paths) and _all_words_makeable(words, wheel):
                 return {
                     "words": words,
                     "letters": wheel,
@@ -170,6 +170,21 @@ func _validate_layout(words: Array[String], paths: Dictionary) -> bool:
             else:
                 cells[pos] = letter
     return shared >= words.size() - 1
+
+
+func _all_words_makeable(words: Array[String], wheel: Array[String]) -> bool:
+    # Every crossword answer must be constructible from the exact wheel letters.
+    for word in words:
+        if not _can_make(word, wheel):
+            return false
+    return wheel.size() >= _longest_word_length(words)
+
+
+func _longest_word_length(words: Array[String]) -> int:
+    var longest := 0
+    for word in words:
+        longest = maxi(longest, word.length())
+    return longest
 
 
 func _can_make(word: String, wheel: Array[String]) -> bool:
