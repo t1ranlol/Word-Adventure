@@ -418,7 +418,7 @@ func draw_level_complete_popup(font, w: float, min_y: int, max_y: int) -> void:
 
 
 func shuffle_button_center() -> Vector2:
-    return Vector2(size.x - 90.0, wheel_center.y - 170.0)
+    return wheel_center
 
 
 func draw_shuffle_button() -> void:
