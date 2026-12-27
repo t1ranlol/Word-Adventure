@@ -401,12 +401,9 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    # Give crossword cells a clearly readable size on phones while fitting
-    # larger generated grids into the available upper play area.
-    # Give the crossword a genuinely readable footprint on phone screens.
+    # User-requested fixed crossword cell size: exactly 140 x 140.
     var board_area_height := h * 0.46
-    board_cell_size = minf(120.0, minf((w - 28.0) / float(maxi(cols, 1)),
-        board_area_height / float(maxi(rows, 1))))
+    board_cell_size = 140.0
     var board_width := board_cell_size * float(cols)
     var board_height := board_cell_size * float(rows)
     var board_top := maxf(130.0, h * 0.14)
@@ -416,7 +413,7 @@ func draw_game() -> void:
     for cell_pos in board_cells.keys():
         var rect := Rect2(
             board_origin + Vector2(cell_pos.x - min_x, cell_pos.y - min_y) * board_cell_size,
-            Vector2(board_cell_size - 3.0, board_cell_size - 3.0)
+            Vector2(140.0, 140.0)
         )
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
             bool(revealed_cells.get(cell_pos, false)), is_found_cell(cell_pos))
