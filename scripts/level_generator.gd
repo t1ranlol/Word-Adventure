@@ -26,7 +26,7 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
     if anchors.is_empty():
         return {}
     _shuffle(anchors)
-    var attempts := mini(anchors.size(), 90)
+    var attempts := anchors.size()
     for attempt in range(attempts):
         var anchor: String = anchors[attempt]
         var wheel := _make_wheel(anchor, dictionary, progress)
@@ -130,19 +130,19 @@ func _difficulty_profile(level_number: int) -> Dictionary:
     if level_number <= 10:
         return {"min_word_length": 3, "max_word_length": 3, "target_words": 3, "max_wheel_letters": 6}
     if level_number <= 20:
-        return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 5}
+        return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 8}
     if level_number <= 50:
         return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 5}
     if level_number <= 100:
-        return {"min_word_length": 3, "max_word_length": 5, "target_words": 4, "max_wheel_letters": 6}
+        return {"min_word_length": 3, "max_word_length": 5, "target_words": 4, "max_wheel_letters": 8}
     if level_number <= 200:
-        return {"min_word_length": 3, "max_word_length": 5, "target_words": 5, "max_wheel_letters": 6}
+        return {"min_word_length": 3, "max_word_length": 5, "target_words": 5, "max_wheel_letters": 8}
     var progress := clampf(float(level_number - 201) / 1799.0, 0.0, 1.0)
     return {
         "min_word_length": 4 if progress > 0.18 else 3,
         "max_word_length": 5 + int(floor(progress * 3.0)),
         "target_words": 5 + int(floor(progress * 2.0)),
-        "max_wheel_letters": mini(8, 6 + int(floor(progress * 2.0)))
+        "max_wheel_letters": 8
     }
 
 
