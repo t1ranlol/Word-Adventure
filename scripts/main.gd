@@ -348,7 +348,7 @@ func draw_menu_button(label: String, rect: Rect2, color: Color) -> void:
     draw_rect(local_rect, Color("#fff7bd"), false, 4.0)
     draw_rect(local_rect.grow(-5.0), Color("#ffffff", 0.20), false, 2.0)
     draw_string(ThemeDB.fallback_font, Vector2(-rect.size.x / 2.0, rect.size.y * 0.17),
-        label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 12.0, 56, Color("#ffffff"))
+        label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 12.0, 66, Color("#ffffff"))
     draw_set_transform(Vector2.ZERO)
 
 func draw_settings() -> void:
@@ -503,16 +503,17 @@ func game_menu_button_rect() -> Rect2:
     return Rect2(size.x - 294.0, 24.0, 270.0, 104.0)
 
 func draw_game_hud(font, w: float) -> void:
+    var hud_font_size := 42
     var level_label := "УРОВЕНЬ %d" % level
-    draw_string(font, Vector2(20.0, 40.0), level_label,
-        HORIZONTAL_ALIGNMENT_LEFT, w - 190.0, 28, Color("#ffffff"))
-    var label_width: float = font.get_string_size(level_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
-    var coin_center := Vector2(20.0 + label_width + 16.0, 20.0)
-    draw_circle(coin_center, 9.0, Color("#ffdf32"))
-    draw_arc(coin_center, 9.0, 0, TAU, 48, Color("#fff7b0"), 2.0)
-    draw_circle(coin_center, 5.5, Color("#ffad18"))
-    draw_string(font, Vector2(coin_center.x + 14.0, 29.0), str(coins),
-        HORIZONTAL_ALIGNMENT_LEFT, 58.0, 28, Color("#ffffff"))
+    draw_string(font, Vector2(20.0, 50.0), level_label,
+        HORIZONTAL_ALIGNMENT_LEFT, w - 240.0, hud_font_size, Color("#ffffff"))
+    var label_width: float = font.get_string_size(level_label, HORIZONTAL_ALIGNMENT_LEFT, -1, hud_font_size).x
+    var coin_center := Vector2(20.0 + label_width + 22.0, 28.0)
+    draw_circle(coin_center, 13.0, Color("#ffdf32"))
+    draw_arc(coin_center, 13.0, 0, TAU, 48, Color("#fff7b0"), 2.5)
+    draw_circle(coin_center, 8.0, Color("#ffad18"))
+    draw_string(font, Vector2(coin_center.x + 19.0, 50.0), str(coins),
+        HORIZONTAL_ALIGNMENT_LEFT, 86.0, hud_font_size, Color("#ffffff"))
 
 func is_found_cell(cell_pos: Vector2i) -> bool:
     var paths: Dictionary = current_level_data()["paths"]
