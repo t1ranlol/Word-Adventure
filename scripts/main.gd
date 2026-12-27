@@ -117,8 +117,56 @@ func apply_level() -> void:
     letters.clear()
     for letter in config["letters"]:
         letters.append(str(letter))
+    # Final runtime safeguard: never display a wheel that cannot supply every answer.
+    if not repair_wheel_for_required_words():
+        generated_level = LEVELS[0]
+        config = current_level_data()
+        required_words.clear()
+        for word in config["words"]:
+            required_words.append(str(word))
+        letters.clear()
+        for letter in config["letters"]:
+            letters.append(str(letter))
+        message = "Уровень заменён: исправлена ошибка набора букв"
     build_crossword()
     update_valid_words()
+
+
+func repair_wheel_for_required_words() -> bool:
+    var required_counts: Dictionary = {}
+    for word in required_words:
+        var word_counts: Dictionary = {}
+        for i in range(word.length()):
+            var letter: String = word.substr(i, 1)
+            word_counts[letter] = int(word_counts.get(letter, 0)) + 1
+        for letter in word_counts.keys():
+            required_counts[letter] = maxi(
+                int(required_counts.get(letter, 0)),
+                int(word_counts[letter])
+            )
+
+    var available_counts: Dictionary = {}
+    for letter in letters:
+        available_counts[letter] = int(available_counts.get(letter, 0)) + 1
+
+    for letter in required_counts.keys():
+        var missing := int(required_counts[letter]) - int(available_counts.get(letter, 0))
+        for i in range(maxi(missing, 0)):
+            letters.append(str(letter))
+
+    if letters.size() > 8:
+        # Rebuild a compact wheel from the maximum letter multiplicity needed by any answer.
+        letters.clear()
+        for letter in required_counts.keys():
+            for i in range(int(required_counts[letter])):
+                letters.append(str(letter))
+    if letters.size() > 8:
+        return false
+
+    for word in required_words:
+        if not can_make_word(word):
+            return false
+    return letters.size() >= 3
 
 
 func build_crossword() -> void:
