@@ -41,7 +41,26 @@ func _run_smoke_test() -> void:
         return
 
     var generator = load("res://scripts/level_generator.gd").new()
-    var checkpoints := [1, 25, 100, 199, 200, 201, 400, 800, 1200, 1600, 1800, 2000]
+    # Explicit onboarding checks: levels 1-5 use three-letter answers only;
+    # levels 6-10 introduce one extra answer, without longer words.
+    for early_level in range(1, 11):
+        var early: Dictionary = generator.generate(early_level, instance.dictionary_words)
+        var expected_count := 3 if early_level <= 5 else 4
+        if early.is_empty() or early["words"].size() != expected_count:
+            push_error("Smoke test: beginner level structure is wrong at level " + str(early_level))
+            quit(1)
+            return
+        if early["letters"].size() > 4:
+            push_error("Smoke test: beginner wheel is too large at level " + str(early_level))
+            quit(1)
+            return
+        for early_word in early["words"]:
+            if early_word.length() != 3 or not _can_make_from(early_word, early["letters"]):
+                push_error("Smoke test: beginner level contains a difficult or unsolvable word at level " + str(early_level))
+                quit(1)
+                return
+
+    var checkpoints := [1, 5, 6, 10, 11, 20, 25, 50, 100, 199, 200, 201, 400, 800, 1200, 1600, 1800, 2000]
     for checkpoint in checkpoints:
         var generated: Dictionary = generator.generate(checkpoint, instance.dictionary_words)
         if generated.is_empty():
