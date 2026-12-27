@@ -285,7 +285,8 @@ func _write_word(board: Dictionary, word: String, start: Vector2i, step: Vector2
 func _validate_layout(words: Array[String], paths: Dictionary) -> bool:
     var cells: Dictionary = {}
     var shared := 0
-    for word in words:
+    for word_index in range(words.size()):
+        var word: String = words[word_index]
         if not paths.has(word):
             return false
         var path: Array = paths[word]
@@ -300,8 +301,9 @@ func _validate_layout(words: Array[String], paths: Dictionary) -> bool:
                 word_intersections += 1
             else:
                 cells[pos] = letter
-        # Every answer must actually cross the existing crossword.
-        if word_intersections == 0:
+        # The first word is the crossword anchor; each later word must
+        # intersect at least one word already placed on the board.
+        if word_index > 0 and word_intersections == 0:
             return false
     return shared >= words.size() - 1
 
