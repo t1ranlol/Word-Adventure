@@ -422,7 +422,7 @@ func draw_game() -> void:
 
     # WoW-inspired wheel: one large translucent disc, with this level's letters
     # placed evenly around its edge and shuffle kept in the center.
-    wheel_center = Vector2(w / 2.0, h * 0.81)
+    wheel_center = Vector2(w / 2.0, h * 0.76)
     wheel_radius = minf(w * 0.40, h * 0.19)
     draw_circle(wheel_center + Vector2(0, 7), wheel_radius + 3.0, Color("#17143f", 0.13))
     draw_circle(wheel_center, wheel_radius, Color("#fffdf9", 0.91))
