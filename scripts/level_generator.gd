@@ -218,7 +218,26 @@ func _find_crossing(word: String, board: Dictionary, paths: Dictionary) -> Dicti
                     options.append({"start": start, "step": step})
     if options.is_empty():
         return {}
-    return options[rng.randi_range(0, options.size() - 1)]
+    # Prefer the tightest rectangular arrangement, as in a conventional crossword.
+    var best: Dictionary = {}
+    var best_area := 2147483647
+    for option in options:
+        var start: Vector2i = option["start"]
+        var step: Vector2i = option["step"]
+        var min_x := start.x
+        var min_y := start.y
+        var max_x := start.x + step.x * (word.length() - 1)
+        var max_y := start.y + step.y * (word.length() - 1)
+        for cell in board.keys():
+            min_x = mini(min_x, cell.x)
+            min_y = mini(min_y, cell.y)
+            max_x = maxi(max_x, cell.x)
+            max_y = maxi(max_y, cell.y)
+        var area := (max_x - min_x + 1) * (max_y - min_y + 1)
+        if area < best_area:
+            best_area = area
+            best = option
+    return best
 
 
 func _can_place(word: String, start: Vector2i, step: Vector2i, board: Dictionary) -> bool:
@@ -267,6 +286,7 @@ func _validate_layout(words: Array[String], paths: Dictionary) -> bool:
         if not paths.has(word):
             return false
         var path: Array = paths[word]
+        var word_intersections := 0
         for i in range(word.length()):
             var pos: Vector2i = path[0] + path[1] * i
             var letter := word.substr(i, 1)
@@ -274,8 +294,12 @@ func _validate_layout(words: Array[String], paths: Dictionary) -> bool:
                 if str(cells[pos]) != letter:
                     return false
                 shared += 1
+                word_intersections += 1
             else:
                 cells[pos] = letter
+        # Every answer must actually cross the existing crossword.
+        if word_intersections == 0:
+            return false
     return shared >= words.size() - 1
 
 
