@@ -423,7 +423,7 @@ func draw_game() -> void:
     # WoW-inspired wheel: one large translucent disc, with this level's letters
     # placed evenly around its edge and shuffle kept in the center.
     wheel_center = Vector2(w / 2.0, h * 0.81)
-    wheel_radius = minf(w * 0.475, h * 0.22)
+    wheel_radius = minf(w * 0.40, h * 0.19)
     draw_circle(wheel_center + Vector2(0, 7), wheel_radius + 3.0, Color("#17143f", 0.13))
     draw_circle(wheel_center, wheel_radius, Color("#fffdf9", 0.91))
     draw_arc(wheel_center, wheel_radius, 0.0, TAU, 96, Color("#ffffff", 0.82), 3.0)
@@ -443,14 +443,14 @@ func draw_game() -> void:
             draw_line(letter_positions[selected_indices[-1]], pointer_position,
                 Color("#efc85a", 0.88), 7.0, true)
 
-    var letter_font_size := int(minf(86.0, w * 0.17))
+    var letter_font_size := int(minf(108.0, w * 0.22))
     for i in range(letters.size()):
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         if chosen:
             draw_circle(pos, minf(43.0, w * 0.105), Color("#dcecf5", 0.75))
-        draw_string(font, pos + Vector2(-58.0, float(letter_font_size) * 0.34),
-            letters[i], HORIZONTAL_ALIGNMENT_CENTER, 116.0, letter_font_size,
+        draw_string(font, pos + Vector2(-70.0, float(letter_font_size) * 0.34),
+            letters[i], HORIZONTAL_ALIGNMENT_CENTER, 140.0, letter_font_size,
             Color("#111111"))
 
     draw_shuffle_button()
