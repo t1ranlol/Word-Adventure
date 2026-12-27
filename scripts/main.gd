@@ -401,19 +401,27 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    board_cell_size = 134.0
-    board_origin = Vector2((w - board_cell_size * cols) / 2.0, 470.0)
+    # Keep the crossword compact and centered in the upper play area.
+    var board_area_height := h * 0.39
+    board_cell_size = minf(62.0, minf((w - 28.0) / float(maxi(cols, 1)),
+        board_area_height / float(maxi(rows, 1))))
+    var board_width := board_cell_size * float(cols)
+    var board_height := board_cell_size * float(rows)
+    var board_top := maxf(150.0, h * 0.20)
+    board_origin = Vector2((w - board_width) / 2.0,
+        board_top + maxf(0.0, (board_area_height - board_height) / 2.0))
 
     for cell_pos in board_cells.keys():
         var rect := Rect2(
             board_origin + Vector2(cell_pos.x - min_x, cell_pos.y - min_y) * board_cell_size,
-            Vector2(board_cell_size - 4.0, board_cell_size - 4.0)
+            Vector2(board_cell_size - 3.0, board_cell_size - 3.0)
         )
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
             bool(revealed_cells.get(cell_pos, false)), is_found_cell(cell_pos))
 
-    wheel_center = Vector2(w / 2.0, h - 480.0)
-    wheel_radius = 220.0
+    # A phone-sized letter wheel: circles and spacing scale with screen width.
+    wheel_center = Vector2(w / 2.0, h * 0.82)
+    wheel_radius = minf(w * 0.29, h * 0.135)
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
@@ -429,7 +437,7 @@ func draw_game() -> void:
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := 125.0 * pulse
+        var radius := minf(46.0, w * 0.125) * pulse
         draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 6.0)
@@ -467,7 +475,7 @@ func draw_level_complete_popup(font, w: float, min_y: int, max_y: int) -> void:
 
 func shuffle_button_center() -> Vector2:
     # Keep shuffle outside the letter ring, near its upper-right edge.
-    return Vector2(size.x - 56.0, wheel_center.y - 90.0)
+    return Vector2(size.x - 38.0, wheel_center.y - wheel_radius - 34.0)
 
 
 func draw_shuffle_button() -> void:
