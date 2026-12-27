@@ -525,9 +525,9 @@ func draw_game_hud(font, w: float) -> void:
         HORIZONTAL_ALIGNMENT_LEFT, w - 250.0, hud_font_size, Color("#ffffff"))
     var label_width: float = font.get_string_size(level_label, HORIZONTAL_ALIGNMENT_LEFT, -1, hud_font_size).x
     var coin_center := Vector2(hud_left + label_width + 28.0, 58.0)
-    draw_circle(coin_center, 16.0, Color("#ffdf32"))
-    draw_arc(coin_center, 16.0, 0, TAU, 48, Color("#fff7b0"), 2.5)
-    draw_circle(coin_center, 10.0, Color("#ffad18"))
+    draw_circle(coin_center, 27.0, Color("#ffdf32"))
+    draw_arc(coin_center, 27.0, 0, TAU, 64, Color("#fff7b0"), 3.0)
+    draw_circle(coin_center, 17.0, Color("#ffad18"))
     draw_string(font, Vector2(coin_center.x + 23.0, hud_baseline), str(coins),
         HORIZONTAL_ALIGNMENT_LEFT, 100.0, hud_font_size, Color("#ffffff"))
 
