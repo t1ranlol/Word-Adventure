@@ -444,7 +444,7 @@ func draw_game() -> void:
                 Color("#efc85a", 0.88), 7.0, true)
 
     # Larger, heavier wheel letters for clear phone readability.
-    var letter_font_size := int(minf(120.0, w * 0.25))
+    var letter_font_size := 180
     var bold_offsets: Array[Vector2] = [
         Vector2(-1.5, 0.0), Vector2(1.5, 0.0),
         Vector2(0.0, -1.5), Vector2(0.0, 1.5),
