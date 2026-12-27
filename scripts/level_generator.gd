@@ -46,7 +46,7 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
             var paths: Dictionary = {}
             for word in words:
                 paths[word] = placed[word]
-            if _validate_layout(words, paths) and _all_words_makeable(words, wheel):
+            if _validate_layout(words, paths) and _all_words_makeable(words, wheel) and _validate_board_runs(words, paths, wheel):
                 return {
                     "words": words,
                     "letters": wheel,
@@ -170,6 +170,36 @@ func _validate_layout(words: Array[String], paths: Dictionary) -> bool:
             else:
                 cells[pos] = letter
     return shared >= words.size() - 1
+
+
+func _validate_board_runs(words: Array[String], paths: Dictionary, wheel: Array[String]) -> bool:
+    # Validate the actual visible horizontal and vertical runs, not only the
+    # individual word paths. This prevents accidental longer-looking answers.
+    var board: Dictionary = {}
+    for word in words:
+        if not paths.has(word):
+            return false
+        var path: Array = paths[word]
+        for i in range(word.length()):
+            var pos: Vector2i = path[0] + path[1] * i
+            var letter: String = word.substr(i, 1)
+            if board.has(pos) and str(board[pos]) != letter:
+                return false
+            board[pos] = letter
+
+    for pos in board.keys():
+        for step in [Vector2i(1, 0), Vector2i(0, 1)]:
+            if board.has(pos - step):
+                continue
+            var run := ""
+            var cursor: Vector2i = pos
+            while board.has(cursor):
+                run += str(board[cursor])
+                cursor += step
+            if run.length() >= MIN_WORD_LENGTH:
+                if not words.has(run) or not _can_make(run, wheel):
+                    return false
+    return true
 
 
 func _all_words_makeable(words: Array[String], wheel: Array[String]) -> bool:
