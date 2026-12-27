@@ -12,6 +12,8 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
     if dictionary.size() < 3:
         return {}
     rng.seed = int(level_number) * 7919 + 104729
+    if level_number <= 10:
+        return _beginner_level(level_number, dictionary)
     var progress := clampf(float(level_number - 1) / 1999.0, 0.0, 1.0)
     var profile := _difficulty_profile(level_number)
     var target_words: int = profile["target_words"]
@@ -61,13 +63,77 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
     return {}
 
 
+func _beginner_level(level_number: int, dictionary: Array[String]) -> Dictionary:
+    # Hand-designed introductory crosswords: three short, familiar answers.
+    # Fixed layouts make the first ten levels predictable and reliably solvable.
+    var layouts: Array[Dictionary] = [
+        {
+            "words": ["ЛЕС", "ЛЕД", "ЛЕВ"],
+            "letters": ["Л", "Е", "С", "Д", "В"],
+            "paths": {
+                "ЛЕС": [Vector2i(0, 0), Vector2i(1, 0)],
+                "ЛЕД": [Vector2i(0, 0), Vector2i(0, 1)],
+                "ЛЕВ": [Vector2i(1, 0), Vector2i(0, 1)]
+            }
+        },
+        {
+            "words": ["НОС", "НОЖ", "ЖУК"],
+            "letters": ["Н", "О", "С", "Ж", "У", "К"],
+            "paths": {
+                "НОС": [Vector2i(0, 0), Vector2i(1, 0)],
+                "НОЖ": [Vector2i(0, 0), Vector2i(0, 1)],
+                "ЖУК": [Vector2i(0, 2), Vector2i(1, 0)]
+            }
+        },
+        {
+            "words": ["ШАГ", "ШАР", "РАК"],
+            "letters": ["Ш", "А", "Г", "Р", "К"],
+            "paths": {
+                "ШАГ": [Vector2i(0, 0), Vector2i(1, 0)],
+                "ШАР": [Vector2i(1, -1), Vector2i(0, 1)],
+                "РАК": [Vector2i(1, 1), Vector2i(1, 0)]
+            }
+        }
+    ]
+    var selected: Dictionary = layouts[(level_number - 1) % layouts.size()]
+    for word in selected["words"]:
+        if not dictionary.has(str(word)):
+            return {}
+    var words: Array[String] = []
+    for word in selected["words"]:
+        words.append(str(word))
+    var letters: Array[String] = []
+    for letter in selected["letters"]:
+        letters.append(str(letter))
+    var paths: Dictionary = selected["paths"].duplicate(true)
+    if not _validate_layout(words, paths):
+        return {}
+    if not _all_words_makeable(words, letters):
+        return {}
+    if not _validate_board_runs(words, paths, letters):
+        return {}
+    return {
+        "words": words,
+        "letters": letters,
+        "paths": paths,
+        "difficulty": {
+            "world": 1,
+            "level_in_world": level_number,
+            "target_words": 3,
+            "actual_words": 3,
+            "wheel_letters": letters.size(),
+            "progress": 0.0
+        }
+    }
+
+
 func _difficulty_profile(level_number: int) -> Dictionary:
     # Gentle onboarding inspired by the gradual ramp used by WoW.
     # Each stage adds only one new source of difficulty at a time.
     if level_number <= 5:
         return {"min_word_length": 3, "max_word_length": 3, "target_words": 3, "max_wheel_letters": 4}
     if level_number <= 10:
-        return {"min_word_length": 3, "max_word_length": 3, "target_words": 4, "max_wheel_letters": 4}
+        return {"min_word_length": 3, "max_word_length": 3, "target_words": 3, "max_wheel_letters": 6}
     if level_number <= 20:
         return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 5}
     if level_number <= 50:
