@@ -139,7 +139,7 @@ func _difficulty_profile(level_number: int) -> Dictionary:
     if level_number <= 20:
         return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 8}
     if level_number <= 50:
-        return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 5}
+        return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 8}
     if level_number <= 100:
         return {"min_word_length": 3, "max_word_length": 5, "target_words": 4, "max_wheel_letters": 8}
     if level_number <= 200:
