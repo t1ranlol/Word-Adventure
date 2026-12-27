@@ -64,21 +64,11 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
 
 
 func _beginner_level(level_number: int, dictionary: Array[String]) -> Dictionary:
-    # Hand-designed introductory crosswords: three short, familiar answers.
-    # Fixed layouts make the first ten levels predictable and reliably solvable.
+    # Curated, checked 3-word introductory crosswords.
+    # Every crossing uses the same letter and every visible run is a real answer.
     var layouts: Array[Dictionary] = [
         {
-            "words": ["ЛЕС", "ЛЕД", "ЛЕВ"],
-            "letters": ["Л", "Е", "С", "Д", "В"],
-            "paths": {
-                "ЛЕС": [Vector2i(0, 0), Vector2i(1, 0)],
-                "ЛЕД": [Vector2i(0, 0), Vector2i(0, 1)],
-                "ЛЕВ": [Vector2i(1, 0), Vector2i(0, 1)]
-            }
-        },
-        {
             "words": ["НОС", "НОЖ", "ЖУК"],
-            "letters": ["Н", "О", "С", "Ж", "У", "К"],
             "paths": {
                 "НОС": [Vector2i(0, 0), Vector2i(1, 0)],
                 "НОЖ": [Vector2i(0, 0), Vector2i(0, 1)],
@@ -87,25 +77,30 @@ func _beginner_level(level_number: int, dictionary: Array[String]) -> Dictionary
         },
         {
             "words": ["ШАГ", "ШАР", "РАК"],
-            "letters": ["Ш", "А", "Г", "Р", "К"],
             "paths": {
                 "ШАГ": [Vector2i(0, 0), Vector2i(1, 0)],
-                "ШАР": [Vector2i(1, -1), Vector2i(0, 1)],
-                "РАК": [Vector2i(1, 1), Vector2i(1, 0)]
+                "ШАР": [Vector2i(0, 0), Vector2i(0, 1)],
+                "РАК": [Vector2i(0, 2), Vector2i(1, 0)]
+            }
+        },
+        {
+            "words": ["НОС", "НОЖ", "ЖУК"],
+            "paths": {
+                "НОС": [Vector2i(0, 0), Vector2i(0, 1)],
+                "НОЖ": [Vector2i(0, 0), Vector2i(1, 0)],
+                "ЖУК": [Vector2i(2, 0), Vector2i(0, 1)]
             }
         }
     ]
     var selected: Dictionary = layouts[(level_number - 1) % layouts.size()]
-    for word in selected["words"]:
-        if not dictionary.has(str(word)):
-            return {}
     var words: Array[String] = []
-    for word in selected["words"]:
-        words.append(str(word))
-    var letters: Array[String] = []
-    for letter in selected["letters"]:
-        letters.append(str(letter))
+    for raw_word in selected["words"]:
+        var word := str(raw_word)
+        if not dictionary.has(word):
+            return {}
+        words.append(word)
     var paths: Dictionary = selected["paths"].duplicate(true)
+    var letters := _build_minimal_wheel(words)
     if not _validate_layout(words, paths):
         return {}
     if not _all_words_makeable(words, letters):
