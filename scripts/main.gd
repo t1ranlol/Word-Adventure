@@ -443,15 +443,26 @@ func draw_game() -> void:
             draw_line(letter_positions[selected_indices[-1]], pointer_position,
                 Color("#efc85a", 0.88), 7.0, true)
 
-    var letter_font_size := int(minf(108.0, w * 0.22))
+    # Larger, heavier wheel letters for clear phone readability.
+    var letter_font_size := int(minf(120.0, w * 0.25))
+    var bold_offsets: Array[Vector2] = [
+        Vector2(-1.5, 0.0), Vector2(1.5, 0.0),
+        Vector2(0.0, -1.5), Vector2(0.0, 1.5),
+        Vector2(-1.0, -1.0), Vector2(1.0, -1.0),
+        Vector2(-1.0, 1.0), Vector2(1.0, 1.0)
+    ]
     for i in range(letters.size()):
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
         if chosen:
-            draw_circle(pos, minf(43.0, w * 0.105), Color("#dcecf5", 0.75))
-        draw_string(font, pos + Vector2(-70.0, float(letter_font_size) * 0.34),
-            letters[i], HORIZONTAL_ALIGNMENT_CENTER, 140.0, letter_font_size,
-            Color("#111111"))
+            draw_circle(pos, minf(47.0, w * 0.115), Color("#dcecf5", 0.75))
+        var text_pos := pos + Vector2(-70.0, float(letter_font_size) * 0.34)
+        for offset in bold_offsets:
+            draw_string(font, text_pos + offset, letters[i],
+                HORIZONTAL_ALIGNMENT_CENTER, 140.0, letter_font_size,
+                Color("#111111"))
+        draw_string(font, text_pos, letters[i], HORIZONTAL_ALIGNMENT_CENTER,
+            140.0, letter_font_size, Color("#111111"))
 
     draw_shuffle_button()
     if level_completed:
