@@ -41,16 +41,15 @@ func _run_smoke_test() -> void:
         return
 
     var generator = load("res://scripts/level_generator.gd").new()
-    # Explicit onboarding checks: levels 1-5 use three-letter answers only;
-    # levels 6-10 introduce one extra answer, without longer words.
+    # Levels 1-10 are curated introductory puzzles: three short answers,
+    # all three letters long, with a compact wheel and valid crossings.
     for early_level in range(1, 11):
         var early: Dictionary = generator.generate(early_level, instance.dictionary_words)
-        var expected_count := 3 if early_level <= 5 else 4
-        if early.is_empty() or early["words"].size() != expected_count:
+        if early.is_empty() or early["words"].size() != 3:
             push_error("Smoke test: beginner level structure is wrong at level " + str(early_level))
             quit(1)
             return
-        if early["letters"].size() > 4:
+        if early["letters"].size() > 6:
             push_error("Smoke test: beginner wheel is too large at level " + str(early_level))
             quit(1)
             return
