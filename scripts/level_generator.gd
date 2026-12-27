@@ -13,9 +13,10 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
         return {}
     rng.seed = int(level_number) * 7919 + 104729
     var progress := clampf(float(level_number - 1) / 1999.0, 0.0, 1.0)
-    var target_words := 3 + int(floor(progress * 4.0))
-    var min_anchor := 4 if progress < 0.18 else 5
-    var max_anchor := 6 if progress < 0.35 else 8
+    var profile := _difficulty_profile(level_number)
+    var target_words: int = profile["target_words"]
+    var min_anchor: int = profile["min_word_length"]
+    var max_anchor: int = profile["max_word_length"]
     var anchors: Array[String] = []
     for word in dictionary:
         if word.length() >= min_anchor and word.length() <= max_anchor:
@@ -27,11 +28,11 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
     for attempt in range(attempts):
         var anchor: String = anchors[attempt]
         var wheel := _make_wheel(anchor, dictionary, progress)
-        if wheel.size() < 4 or wheel.size() > MAX_WHEEL_LETTERS:
+        if wheel.size() < 3 or wheel.size() > MAX_WHEEL_LETTERS:
             continue
         var candidates: Array[String] = []
         for word in dictionary:
-            if word != anchor and word.length() >= MIN_WORD_LENGTH and _can_make(word, wheel):
+            if word != anchor and word.length() >= MIN_WORD_LENGTH and word.length() <= max_anchor and _can_make(word, wheel):
                 candidates.append(word)
         _shuffle(candidates)
         candidates.sort_custom(func(a: String, b: String) -> bool:
@@ -46,14 +47,59 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
             var paths: Dictionary = {}
             for word in words:
                 paths[word] = placed[word]
-            if _validate_layout(words, paths) and _all_words_makeable(words, wheel) and _validate_board_runs(words, paths, wheel):
+            # Keep only the minimum multiset of letters needed by the selected answers.
+            var final_wheel := _build_minimal_wheel(words)
+            if final_wheel.size() < 3 or final_wheel.size() > int(profile["max_wheel_letters"]):
+                continue
+            if _validate_layout(words, paths) and _all_words_makeable(words, final_wheel) and _validate_board_runs(words, paths, final_wheel):
                 return {
                     "words": words,
-                    "letters": wheel,
+                    "letters": final_wheel,
                     "paths": paths,
-                    "difficulty": _difficulty_data(level_number, progress, words, wheel)
+                    "difficulty": _difficulty_data(level_number, progress, words, final_wheel)
                 }
     return {}
+
+
+func _difficulty_profile(level_number: int) -> Dictionary:
+    # Gentle onboarding inspired by the gradual ramp used by WoW.
+    # Each stage adds only one new source of difficulty at a time.
+    if level_number <= 5:
+        return {"min_word_length": 3, "max_word_length": 3, "target_words": 3, "max_wheel_letters": 4}
+    if level_number <= 10:
+        return {"min_word_length": 3, "max_word_length": 3, "target_words": 4, "max_wheel_letters": 4}
+    if level_number <= 20:
+        return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 5}
+    if level_number <= 50:
+        return {"min_word_length": 3, "max_word_length": 4, "target_words": 4, "max_wheel_letters": 5}
+    if level_number <= 100:
+        return {"min_word_length": 3, "max_word_length": 5, "target_words": 4, "max_wheel_letters": 6}
+    if level_number <= 200:
+        return {"min_word_length": 3, "max_word_length": 5, "target_words": 5, "max_wheel_letters": 6}
+    var progress := clampf(float(level_number - 201) / 1799.0, 0.0, 1.0)
+    return {
+        "min_word_length": 4 if progress > 0.18 else 3,
+        "max_word_length": 5 + int(floor(progress * 3.0)),
+        "target_words": 5 + int(floor(progress * 2.0)),
+        "max_wheel_letters": mini(8, 6 + int(floor(progress * 2.0)))
+    }
+
+
+func _build_minimal_wheel(words: Array[String]) -> Array[String]:
+    var maximum_counts: Dictionary = {}
+    for word in words:
+        var counts: Dictionary = {}
+        for i in range(word.length()):
+            var letter: String = word.substr(i, 1)
+            counts[letter] = int(counts.get(letter, 0)) + 1
+        for letter in counts.keys():
+            maximum_counts[letter] = maxi(int(maximum_counts.get(letter, 0)), int(counts[letter]))
+    var result: Array[String] = []
+    for letter in maximum_counts.keys():
+        for i in range(int(maximum_counts[letter])):
+            result.append(str(letter))
+    _shuffle(result)
+    return result
 
 
 func _make_wheel(anchor: String, dictionary: Array[String], progress: float) -> Array[String]:
@@ -241,7 +287,7 @@ func _difficulty_data(level_number: int, progress: float, words: Array[String], 
     return {
         "world": int((level_number - 1) / 200) + 1,
         "level_in_world": int((level_number - 1) % 200) + 1,
-        "target_words": 3 + int(floor(progress * 4.0)),
+        "target_words": int(_difficulty_profile(level_number)["target_words"]),
         "actual_words": words.size(),
         "wheel_letters": wheel.size(),
         "progress": progress
