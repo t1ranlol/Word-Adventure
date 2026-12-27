@@ -438,16 +438,18 @@ func draw_shuffle_button() -> void:
     ]), gray)
 
 func game_menu_button_rect() -> Rect2:
-    return Rect2(24.0, 108.0, 270.0, 104.0)
+    # Move the menu control to the former coin counter position at the top-right.
+    return Rect2(size.x - 294.0, 24.0, 270.0, 104.0)
 
 func draw_game_hud(font, w: float) -> void:
     draw_string(font, Vector2(31, 64), "УРОВЕНЬ %d" % level,
-        HORIZONTAL_ALIGNMENT_LEFT, w * 0.48, 42, Color("#ffffff"))
-    var coin_center := Vector2(w - 131.0, 60.0)
+        HORIZONTAL_ALIGNMENT_LEFT, 205.0, 42, Color("#ffffff"))
+    # Keep the coin icon and balance immediately to the right of the level label.
+    var coin_center := Vector2(260.0, 47.0)
     draw_circle(coin_center, 22.0, Color("#ffdf32"))
     draw_arc(coin_center, 22.0, 0, TAU, 48, Color("#fff7b0"), 4.0)
     draw_circle(coin_center, 13.0, Color("#ffad18"))
-    draw_string(font, Vector2(w - 97.0, 74.0), str(coins),
+    draw_string(font, Vector2(294.0, 62.0), str(coins),
         HORIZONTAL_ALIGNMENT_LEFT, 78.0, 44, Color("#ffffff"))
 
 func is_found_cell(cell_pos: Vector2i) -> bool:
