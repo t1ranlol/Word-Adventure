@@ -40,8 +40,13 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
         candidates.sort_custom(func(a: String, b: String) -> bool:
             return a.length() > b.length()
         )
-        var placed := _build_layout(anchor, candidates, target_words)
-        if placed.size() >= 3:
+        # Try the intended word count first, then gracefully reduce it.
+        # This prevents a sparse dictionary or awkward intersections from
+        # making an otherwise playable level fail completely.
+        for desired_count in range(target_words, 2, -1):
+            var placed := _build_layout(anchor, candidates, desired_count)
+            if placed.size() < 3:
+                continue
             var words: Array[String] = []
             for placed_word in placed.keys():
                 words.append(str(placed_word))
@@ -49,7 +54,6 @@ func generate(level_number: int, dictionary: Array[String]) -> Dictionary:
             var paths: Dictionary = {}
             for word in words:
                 paths[word] = placed[word]
-            # Keep only the minimum multiset of letters needed by the selected answers.
             var final_wheel := _build_minimal_wheel(words)
             if final_wheel.size() < 3 or final_wheel.size() > int(profile["max_wheel_letters"]):
                 continue
