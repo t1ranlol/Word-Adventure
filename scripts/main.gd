@@ -401,9 +401,10 @@ func draw_game() -> void:
         max_y = maxi(max_y, cell_pos.y)
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
-    # Keep the crossword compact and centered in the upper play area.
-    var board_area_height := h * 0.39
-    board_cell_size = minf(62.0, minf((w - 28.0) / float(maxi(cols, 1)),
+    # Give crossword cells a clearly readable size on phones while fitting
+    # larger generated grids into the available upper play area.
+    var board_area_height := h * 0.45
+    board_cell_size = minf(90.0, minf((w - 36.0) / float(maxi(cols, 1)),
         board_area_height / float(maxi(rows, 1))))
     var board_width := board_cell_size * float(cols)
     var board_height := board_cell_size * float(rows)
