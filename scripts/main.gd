@@ -517,17 +517,19 @@ func game_menu_button_rect() -> Rect2:
     return Rect2(size.x - 294.0, 24.0, 270.0, 104.0)
 
 func draw_game_hud(font, w: float) -> void:
-    var hud_font_size := 42
+    var hud_font_size := 54
+    var hud_left := 34.0
+    var hud_baseline := 82.0
     var level_label := "УРОВЕНЬ %d" % level
-    draw_string(font, Vector2(20.0, 50.0), level_label,
-        HORIZONTAL_ALIGNMENT_LEFT, w - 240.0, hud_font_size, Color("#ffffff"))
+    draw_string(font, Vector2(hud_left, hud_baseline), level_label,
+        HORIZONTAL_ALIGNMENT_LEFT, w - 250.0, hud_font_size, Color("#ffffff"))
     var label_width: float = font.get_string_size(level_label, HORIZONTAL_ALIGNMENT_LEFT, -1, hud_font_size).x
-    var coin_center := Vector2(20.0 + label_width + 22.0, 28.0)
-    draw_circle(coin_center, 13.0, Color("#ffdf32"))
-    draw_arc(coin_center, 13.0, 0, TAU, 48, Color("#fff7b0"), 2.5)
-    draw_circle(coin_center, 8.0, Color("#ffad18"))
-    draw_string(font, Vector2(coin_center.x + 19.0, 50.0), str(coins),
-        HORIZONTAL_ALIGNMENT_LEFT, 86.0, hud_font_size, Color("#ffffff"))
+    var coin_center := Vector2(hud_left + label_width + 28.0, 58.0)
+    draw_circle(coin_center, 16.0, Color("#ffdf32"))
+    draw_arc(coin_center, 16.0, 0, TAU, 48, Color("#fff7b0"), 2.5)
+    draw_circle(coin_center, 10.0, Color("#ffad18"))
+    draw_string(font, Vector2(coin_center.x + 23.0, hud_baseline), str(coins),
+        HORIZONTAL_ALIGNMENT_LEFT, 100.0, hud_font_size, Color("#ffffff"))
 
 func is_found_cell(cell_pos: Vector2i) -> bool:
     var paths: Dictionary = current_level_data()["paths"]
