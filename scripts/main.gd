@@ -418,7 +418,8 @@ func draw_level_complete_popup(font, w: float, min_y: int, max_y: int) -> void:
 
 
 func shuffle_button_center() -> Vector2:
-    return wheel_center
+    # Keep shuffle outside the letter ring, near its upper-right edge.
+    return Vector2(size.x - 56.0, wheel_center.y - 90.0)
 
 
 func draw_shuffle_button() -> void:
@@ -442,15 +443,16 @@ func game_menu_button_rect() -> Rect2:
     return Rect2(size.x - 294.0, 24.0, 270.0, 104.0)
 
 func draw_game_hud(font, w: float) -> void:
-    draw_string(font, Vector2(31, 64), "УРОВЕНЬ %d" % level,
-        HORIZONTAL_ALIGNMENT_LEFT, 205.0, 42, Color("#ffffff"))
-    # Keep the coin icon and balance immediately to the right of the level label.
-    var coin_center := Vector2(260.0, 47.0)
-    draw_circle(coin_center, 22.0, Color("#ffdf32"))
-    draw_arc(coin_center, 22.0, 0, TAU, 48, Color("#fff7b0"), 4.0)
-    draw_circle(coin_center, 13.0, Color("#ffad18"))
-    draw_string(font, Vector2(294.0, 62.0), str(coins),
-        HORIZONTAL_ALIGNMENT_LEFT, 78.0, 44, Color("#ffffff"))
+    var level_label := "УРОВЕНЬ %d" % level
+    draw_string(font, Vector2(20.0, 40.0), level_label,
+        HORIZONTAL_ALIGNMENT_LEFT, w - 190.0, 28, Color("#ffffff"))
+    var label_width: float = font.get_string_size(level_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+    var coin_center := Vector2(20.0 + label_width + 16.0, 20.0)
+    draw_circle(coin_center, 9.0, Color("#ffdf32"))
+    draw_arc(coin_center, 9.0, 0, TAU, 48, Color("#fff7b0"), 2.0)
+    draw_circle(coin_center, 5.5, Color("#ffad18"))
+    draw_string(font, Vector2(coin_center.x + 14.0, 29.0), str(coins),
+        HORIZONTAL_ALIGNMENT_LEFT, 58.0, 28, Color("#ffffff"))
 
 func is_found_cell(cell_pos: Vector2i) -> bool:
     var paths: Dictionary = current_level_data()["paths"]
