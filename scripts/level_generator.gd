@@ -174,7 +174,7 @@ func _make_wheel(anchor: String, dictionary: Array[String], progress: float) -> 
     var wheel: Array[String] = []
     for i in range(anchor.length()):
         wheel.append(anchor.substr(i, 1))
-    var extra_count := mini(4, MAX_WHEEL_LETTERS - anchor.length())
+    var extra_count := 1 + int(floor(progress * 2.0))
     var alphabet := "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
     for i in range(extra_count):
         if wheel.size() >= MAX_WHEEL_LETTERS:
