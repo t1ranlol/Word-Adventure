@@ -419,31 +419,38 @@ func draw_game() -> void:
         draw_stone_cell(rect, font, str(board_cells[cell_pos]),
             bool(revealed_cells.get(cell_pos, false)), is_found_cell(cell_pos))
 
-    # A phone-sized letter wheel: circles and spacing scale with screen width.
-    wheel_center = Vector2(w / 2.0, h * 0.82)
-    wheel_radius = minf(w * 0.29, h * 0.135)
+    # WoW-inspired wheel: one large translucent disc, with this level's letters
+    # placed evenly around its edge and shuffle kept in the center.
+    wheel_center = Vector2(w / 2.0, h * 0.81)
+    wheel_radius = minf(w * 0.475, h * 0.22)
+    draw_circle(wheel_center + Vector2(0, 7), wheel_radius + 3.0, Color("#17143f", 0.13))
+    draw_circle(wheel_center, wheel_radius, Color("#fffdf9", 0.91))
+    draw_arc(wheel_center, wheel_radius, 0.0, TAU, 96, Color("#ffffff", 0.82), 3.0)
+    draw_arc(wheel_center, wheel_radius - 5.0, 0.0, TAU, 96, Color("#d9d5d1", 0.18), 2.0)
+
+    var letter_ring_radius := wheel_radius * 0.69
     letter_positions.clear()
     for i in range(letters.size()):
         var angle: float = -PI / 2.0 + TAU * float(i) / float(letters.size())
-        letter_positions.append(wheel_center + Vector2(cos(angle), sin(angle)) * wheel_radius)
+        letter_positions.append(wheel_center + Vector2(cos(angle), sin(angle)) * letter_ring_radius)
+
     if selected_indices.size() > 0:
         for i in range(selected_indices.size() - 1):
             draw_line(letter_positions[selected_indices[i]], letter_positions[selected_indices[i + 1]],
-                Color("#fff27a"), 8.0, true)
+                Color("#efc85a", 0.88), 7.0, true)
         if dragging:
             draw_line(letter_positions[selected_indices[-1]], pointer_position,
-                Color("#fff27a"), 8.0, true)
+                Color("#efc85a", 0.88), 7.0, true)
+
+    var letter_font_size := int(minf(86.0, w * 0.17))
     for i in range(letters.size()):
         var pos: Vector2 = letter_positions[i]
         var chosen: bool = selected_indices.has(i)
-        var pulse := 1.0 + sin(animation_time * 2.2 + float(i)) * 0.025
-        var radius := minf(46.0, w * 0.125) * pulse
-        draw_circle(pos + Vector2(0, 6), radius + 3, Color("#17143f"))
-        draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
-        draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 6.0)
-        draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
-        draw_string(font, pos + Vector2(-80, 47), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 160, 130, Color("#171717"))
+        if chosen:
+            draw_circle(pos, minf(43.0, w * 0.105), Color("#dcecf5", 0.75))
+        draw_string(font, pos + Vector2(-58.0, float(letter_font_size) * 0.34),
+            letters[i], HORIZONTAL_ALIGNMENT_CENTER, 116.0, letter_font_size,
+            Color("#111111"))
 
     draw_shuffle_button()
     if level_completed:
@@ -474,25 +481,21 @@ func draw_level_complete_popup(font, w: float, min_y: int, max_y: int) -> void:
 
 
 func shuffle_button_center() -> Vector2:
-    # Keep shuffle outside the letter ring, near its upper-right edge.
-    return Vector2(size.x - 38.0, wheel_center.y - wheel_radius - 34.0)
+    return wheel_center
 
 
 func draw_shuffle_button() -> void:
     var center := shuffle_button_center()
-    draw_circle(center + Vector2(0, 5), 73.0, Color("#17143f", 0.28))
-    draw_circle(center, 70.0, Color("#ffffff", 0.58))
-    draw_arc(center, 70.0, 0.0, TAU, 64, Color("#ffffff", 0.88), 4.0)
-    draw_arc(center, 60.0, 0.0, TAU, 64, Color("#b7c1c8", 0.45), 3.0)
-    var gray := Color("#69747c")
-    draw_line(center + Vector2(-30, -19), center + Vector2(18, 19), gray, 8.0, true)
-    draw_line(center + Vector2(-30, 19), center + Vector2(18, -19), gray, 8.0, true)
+    var icon_color := Color("#aeb0b3", 0.82)
+    # Two crossing arrows, matching the simple shuffle symbol in the reference.
+    draw_line(center + Vector2(-27, -17), center + Vector2(18, 17), icon_color, 8.0, true)
+    draw_line(center + Vector2(-27, 17), center + Vector2(18, -17), icon_color, 8.0, true)
     draw_colored_polygon(PackedVector2Array([
-        center + Vector2(12, 5), center + Vector2(35, 19), center + Vector2(14, 32)
-    ]), gray)
+        center + Vector2(12, 4), center + Vector2(31, 17), center + Vector2(12, 29)
+    ]), icon_color)
     draw_colored_polygon(PackedVector2Array([
-        center + Vector2(12, -32), center + Vector2(35, -19), center + Vector2(14, -5)
-    ]), gray)
+        center + Vector2(12, -29), center + Vector2(31, -17), center + Vector2(12, -4)
+    ]), icon_color)
 
 func game_menu_button_rect() -> Rect2:
     # Move the menu control to the former coin counter position at the top-right.
@@ -596,8 +599,8 @@ func handle_press(pos: Vector2) -> void:
     if game_menu_button_rect().has_point(pos):
         queue_button_action("game_menu", game_menu_button_rect())
         return
-    if pos.distance_to(shuffle_button_center()) <= 74.0:
-        var shuffle_rect := Rect2(shuffle_button_center() - Vector2(74, 74), Vector2(148, 148))
+    if pos.distance_to(shuffle_button_center()) <= 43.0:
+        var shuffle_rect := Rect2(shuffle_button_center() - Vector2(48, 48), Vector2(96, 96))
         queue_button_action("shuffle", shuffle_rect)
         return
     if level_completed:
@@ -607,7 +610,7 @@ func handle_press(pos: Vector2) -> void:
     pointer_position = pos
     dragging = false
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 145.0:
+        if pos.distance_to(letter_positions[i]) < maxf(42.0, size.x * 0.13):
             selected_indices.append(i)
             current_word = letters[i]
             dragging = true
@@ -664,7 +667,7 @@ func update_selection(pos: Vector2) -> void:
         return
     pointer_position = pos
     for i in range(letter_positions.size()):
-        if pos.distance_to(letter_positions[i]) < 108.0:
+        if pos.distance_to(letter_positions[i]) < maxf(42.0, size.x * 0.13):
             if not selected_indices.has(i):
                 selected_indices.append(i)
                 current_word += letters[i]
