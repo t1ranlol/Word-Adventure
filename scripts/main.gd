@@ -402,12 +402,12 @@ func draw_game() -> void:
     var cols := max_x - min_x + 1
     var rows := max_y - min_y + 1
     # Keep the crossword compact and centered in the upper play area.
-    var board_area_height := h * 0.39
-    board_cell_size = minf(62.0, minf((w - 28.0) / float(maxi(cols, 1)),
+    var board_area_height := h * 0.44
+    board_cell_size = minf(88.0, minf((w - 36.0) / float(maxi(cols, 1)),
         board_area_height / float(maxi(rows, 1))))
     var board_width := board_cell_size * float(cols)
     var board_height := board_cell_size * float(rows)
-    var board_top := maxf(150.0, h * 0.20)
+    var board_top := maxf(118.0, h * 0.16)
     board_origin = Vector2((w - board_width) / 2.0,
         board_top + maxf(0.0, (board_area_height - board_height) / 2.0))
 
@@ -442,8 +442,9 @@ func draw_game() -> void:
         draw_circle(pos, radius, Color("#ff9d24") if chosen else Color("#08a9df"))
         draw_arc(pos, radius, 0, TAU, 48, Color("#fff4b0"), 6.0)
         draw_arc(pos, radius - 7.0, PI, TAU, 32, Color("#ffffff", 0.32), 3.0)
-        draw_string(font, pos + Vector2(-80, 47), letters[i],
-            HORIZONTAL_ALIGNMENT_CENTER, 160, 130, Color("#171717"))
+        var letter_font_size := int(clampf(radius * 1.12, 28.0, 54.0))
+        draw_string(font, pos + Vector2(-radius, radius * 0.38), letters[i],
+            HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, letter_font_size, Color("#171717"))
 
     draw_shuffle_button()
     if level_completed:
@@ -474,24 +475,24 @@ func draw_level_complete_popup(font, w: float, min_y: int, max_y: int) -> void:
 
 
 func shuffle_button_center() -> Vector2:
-    # Keep shuffle outside the letter ring, near its upper-right edge.
-    return Vector2(size.x - 38.0, wheel_center.y - wheel_radius - 34.0)
+    # Compact shuffle control, fully inside the right edge of the screen.
+    return Vector2(size.x - 38.0, wheel_center.y - wheel_radius - 28.0)
 
 
 func draw_shuffle_button() -> void:
     var center := shuffle_button_center()
-    draw_circle(center + Vector2(0, 5), 73.0, Color("#17143f", 0.28))
-    draw_circle(center, 70.0, Color("#ffffff", 0.58))
-    draw_arc(center, 70.0, 0.0, TAU, 64, Color("#ffffff", 0.88), 4.0)
-    draw_arc(center, 60.0, 0.0, TAU, 64, Color("#b7c1c8", 0.45), 3.0)
+    draw_circle(center + Vector2(0, 3), 37.0, Color("#17143f", 0.28))
+    draw_circle(center, 34.0, Color("#ffffff", 0.58))
+    draw_arc(center, 34.0, 0.0, TAU, 48, Color("#ffffff", 0.88), 3.0)
+    draw_arc(center, 29.0, 0.0, TAU, 48, Color("#b7c1c8", 0.45), 2.0)
     var gray := Color("#69747c")
-    draw_line(center + Vector2(-30, -19), center + Vector2(18, 19), gray, 8.0, true)
-    draw_line(center + Vector2(-30, 19), center + Vector2(18, -19), gray, 8.0, true)
+    draw_line(center + Vector2(-15, -10), center + Vector2(10, 10), gray, 5.0, true)
+    draw_line(center + Vector2(-15, 10), center + Vector2(10, -10), gray, 5.0, true)
     draw_colored_polygon(PackedVector2Array([
-        center + Vector2(12, 5), center + Vector2(35, 19), center + Vector2(14, 32)
+        center + Vector2(7, 3), center + Vector2(18, 10), center + Vector2(8, 16)
     ]), gray)
     draw_colored_polygon(PackedVector2Array([
-        center + Vector2(12, -32), center + Vector2(35, -19), center + Vector2(14, -5)
+        center + Vector2(7, -16), center + Vector2(18, -10), center + Vector2(8, -3)
     ]), gray)
 
 func game_menu_button_rect() -> Rect2:
@@ -596,8 +597,8 @@ func handle_press(pos: Vector2) -> void:
     if game_menu_button_rect().has_point(pos):
         queue_button_action("game_menu", game_menu_button_rect())
         return
-    if pos.distance_to(shuffle_button_center()) <= 74.0:
-        var shuffle_rect := Rect2(shuffle_button_center() - Vector2(74, 74), Vector2(148, 148))
+    if pos.distance_to(shuffle_button_center()) <= 38.0:
+        var shuffle_rect := Rect2(shuffle_button_center() - Vector2(38, 38), Vector2(76, 76))
         queue_button_action("shuffle", shuffle_rect)
         return
     if level_completed:
