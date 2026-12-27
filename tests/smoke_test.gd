@@ -75,6 +75,10 @@ func _run_smoke_test() -> void:
             push_error("Smoke test: generated crossword has too few intersections at level " + str(checkpoint))
             quit(1)
             return
+        if not _check_visible_runs(generated["words"], generated["paths"], generated["letters"]):
+            push_error("Smoke test: visible crossword line is not a valid wheel word at level " + str(checkpoint))
+            quit(1)
+            return
 
     print("Smoke test passed: scene, dictionary, generated crosswords at 12 progression checkpoints.")
     quit(0)
@@ -101,6 +105,30 @@ func _check_current_level(instance: Node) -> bool:
         push_error("Smoke test: crossword words do not appear to intersect.")
         return false
 
+    return true
+
+
+func _check_visible_runs(words: Array, paths: Dictionary, wheel: Array) -> bool:
+    var board: Dictionary = {}
+    for word in words:
+        var path: Array = paths[word]
+        for i in range(word.length()):
+            var pos: Vector2i = path[0] + path[1] * i
+            var letter: String = word.substr(i, 1)
+            if board.has(pos) and str(board[pos]) != letter:
+                return false
+            board[pos] = letter
+    for pos in board.keys():
+        for step in [Vector2i(1, 0), Vector2i(0, 1)]:
+            if board.has(pos - step):
+                continue
+            var run := ""
+            var cursor: Vector2i = pos
+            while board.has(cursor):
+                run += str(board[cursor])
+                cursor += step
+            if run.length() >= 3 and (not words.has(run) or not _can_make_from(run, wheel)):
+                return false
     return true
 
 
