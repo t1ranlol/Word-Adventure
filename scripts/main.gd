@@ -456,13 +456,18 @@ func draw_game() -> void:
         var chosen: bool = selected_indices.has(i)
         if chosen:
             draw_circle(pos, minf(47.0, w * 0.115), Color("#dcecf5", 0.75))
-        var text_pos := pos + Vector2(-70.0, float(letter_font_size) * 0.34)
+        # Measure each glyph and draw it from its actual left edge.
+        # A fixed 140 px text box clipped wide Cyrillic letters at 180 px.
+        var glyph_width: float = font.get_string_size(
+            letters[i], HORIZONTAL_ALIGNMENT_LEFT, -1, letter_font_size
+        ).x
+        var text_pos := pos + Vector2(-glyph_width * 0.5, float(letter_font_size) * 0.34)
         for offset in bold_offsets:
             draw_string(font, text_pos + offset, letters[i],
-                HORIZONTAL_ALIGNMENT_CENTER, 140.0, letter_font_size,
+                HORIZONTAL_ALIGNMENT_LEFT, -1.0, letter_font_size,
                 Color("#111111"))
-        draw_string(font, text_pos, letters[i], HORIZONTAL_ALIGNMENT_CENTER,
-            140.0, letter_font_size, Color("#111111"))
+        draw_string(font, text_pos, letters[i], HORIZONTAL_ALIGNMENT_LEFT,
+            -1.0, letter_font_size, Color("#111111"))
 
     draw_shuffle_button()
     if level_completed:
