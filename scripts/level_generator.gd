@@ -102,10 +102,13 @@ func _beginner_level(level_number: int, dictionary: Array[String]) -> Dictionary
     var paths: Dictionary = selected["paths"].duplicate(true)
     var letters := _build_minimal_wheel(words)
     if not _validate_layout(words, paths):
+        push_error("Beginner layout validation failed: " + str(level_number))
         return {}
     if not _all_words_makeable(words, letters):
+        push_error("Beginner wheel validation failed: " + str(level_number) + " " + str(letters))
         return {}
     if not _validate_board_runs(words, paths, letters):
+        push_error("Beginner visible runs validation failed: " + str(level_number))
         return {}
     return {
         "words": words,
